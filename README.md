@@ -1,4 +1,4 @@
-# :earth_asia: UniDAF: Reliability-Aware Multimodal Cross-Disaster Learning for Early Building Damage Assessment
+# :earth_asia: DisasterEO: Reliable Early Building Damage Assessment From Degraded Multimodal Earth Observations :earth_asia:
 
 [![Zenodo Dataset](https://img.shields.io/badge/Zenodo-Dataset-blue)](https://zenodo.org/records/18918459) ![visitors](https://visitor-badge.laobi.icu/badge?page_id=KotlinWang.UniDAF&left_color=%2363C7E6&right_color=%23CEE75F)
 
@@ -6,24 +6,24 @@ https://github.com/user-attachments/assets/3f40842c-b0d3-4548-a405-930d1b0bf18b
 
 ## :newspaper:News
 
-* **` Mar. 09th, 2025`**:  We uploaded the [weights](#dartmodel-zoo) and code of UniDAF!​ :star2:
-* **` Mar. 06th, 2025`**: Our UniDAF project is created and all the code is uploaded! :smiley:
+* **` Mar. 09th, 2025`**:  We uploaded the [weights](#dartmodel-zoo) and code of DisasterEO!​ :star2:
+* **` Mar. 06th, 2025`**: Our DisasterEO project is created and all the code is uploaded! :smiley:
 
 ## :star:Overview
 
-![overview](./assets/unidaf.jpg)UniDAF is a reliability-aware framework for early post-disaster building damage assessment under degraded observations. It formulates rapid damage mapping as a multimodal cross-disaster learning problem, where pre-disaster optical imagery is combined with timely post-disaster optical and SAR observations.
+![overview](./assets/unidaf.jpg)DisasterEO is a reliability-aware framework for early post-disaster building damage assessment under degraded observations. It formulates rapid damage mapping as a multimodal cross-disaster learning problem, where pre-disaster optical imagery is combined with timely post-disaster optical and SAR observations.
 
 ##  :dart:Model Zoo
 
 | Method | Background↑ | Intact↑ | Damaged↑ | Destroyed↑ | mIoU ↑ | Weights |
 |------|-----------|--------|---------|-----------|--------|----------|
-| UniDAF (LA-Wildfire) | 94.50 | 57.94 | 4.59 | 57.78 | 53.70 | [Download](https://drive.google.com/file/d/1Wly0jafTLFumS5n3ZD8OZPGlXPudx7jB/view?usp=sharing) |
+| DisasterEO (LA-Wildfire) | 94.50 | 57.94 | 4.59 | 57.78 | 53.70 | [Download](https://drive.google.com/file/d/1Wly0jafTLFumS5n3ZD8OZPGlXPudx7jB/view?usp=sharing) |
 | DamageNet (MobileNet) | 94.62       | 55.47   | 27.35    | 40.18      | 54.41 | [Download](https://drive.google.com/file/d/1nA4hW5w-32yXguO21BsJpyzk9gA5N7Nq/view?usp=sharing) |
 | DamageNet (ResNet-18) | 94.51 | 55.81 | 29.25 | 40.84 | 55.10 | [Download](https://drive.google.com/file/d/13zMy3p1qwd8eWNJCoLhmX_Op5zUw5SpX/view?usp=drive_link) |
 | DamageNet (PVTv2-b3) | 95.93 | 60.42 | 32.83 | 46.83 | 59.00 | [Download](https://drive.google.com/file/d/1jbhKC7sTcDCaHPbHx38j6b53C0HwpEex/view?usp=sharing) |
-| UniDAF (MobileNet)    | 94.11       | 52.34   | 38.20    | 42.20      | 56.71  | [Download](https://drive.google.com/file/d/1zhX2R8poxp2z9Gd5s8AOCon41Dzt-JfX/view?usp=sharing) |
-| UniDAF (ResNet-18)    | 94.79     | 55.07 | 42.68 | 48.07  | 60.15 | [Download](https://drive.google.com/file/d/1gTMxqo1-yAZsJgUjV3X44uAyaKo7nsgm/view?usp=sharing) |
-| UniDAF (PVTv2-b3)     | **96.10**  | **66.89** | **49.05** | **56.67**  | **67.18** | [Download](https://drive.google.com/file/d/1LRNwDuC1ixcnL7aiRrIwpD-3QoLlXi4K/view?usp=drive_link) |
+| DisasterEO (MobileNet)    | 94.11       | 52.34   | 38.20    | 42.20      | 56.71  | [Download](https://drive.google.com/file/d/1zhX2R8poxp2z9Gd5s8AOCon41Dzt-JfX/view?usp=sharing) |
+| DisasterEO (ResNet-18)    | 94.79     | 55.07 | 42.68 | 48.07  | 60.15 | [Download](https://drive.google.com/file/d/1gTMxqo1-yAZsJgUjV3X44uAyaKo7nsgm/view?usp=sharing) |
+| DisasterEO (PVTv2-b3)     | **96.10**  | **66.89** | **49.05** | **56.67**  | **67.18** | [Download](https://drive.google.com/file/d/1LRNwDuC1ixcnL7aiRrIwpD-3QoLlXi4K/view?usp=drive_link) |
 
 ## :satellite:Dataset Preparation
 <details open>
@@ -71,11 +71,11 @@ ${DATASET_ROOT}   # Dataset root directory, e.g. /home/username/dataset/
 **Step 0**: Clone this project and create a conda environment:
 
    ```shell
-   git clone https://github.com/KotlinWang/UniDAF.git
-   cd UniDAF
+   git clone https://github.com/KotlinWang/DisasterEO.git
+   cd DisasterEO
    
-   conda create -n unidaf python=3.12
-   conda activate unidaf
+   conda create -n DisasterEO python=3.12
+   conda activate DisasterEO
    ```
 
 **Step 1**: Install pytorch and torchvision matching your CUDA version:
