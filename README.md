@@ -17,59 +17,44 @@
   <img src="https://visitor-badge.laobi.icu/badge?page_id=KotlinWang.DisasterEO&left_color=%23181D24&right_color=%2300A6A6" alt="Visitors">
 </p>
 
-<p align="center">
-  <a href="#overview">Overview</a> |
-  <a href="#results">Results</a> |
-  <a href="#dataset">Dataset</a> |
-  <a href="#installation">Installation</a> |
-  <a href="#training">Training</a> |
-  <a href="#inference">Inference</a> |
-  <a href="#citation">Citation</a>
-</p>
-
 > **TL;DR:** DisasterEO combines pre-disaster optical imagery with the earliest available post-disaster optical and SAR observations. DamageNet models heterogeneous damage evidence, while ReliaDA adapts historical knowledge using reliability-filtered target supervision. With ResNet-18, DisasterEO reaches **60.15% mIoU** using observations available **4.3 days earlier on average** than clearer optical imagery.
 
-## News
+> ⭐ If DisasterEO supports your research, consider starring this repository and citing the manuscript.
+
+## ✨ Key Highlights
+
+- ⚡ **Earlier damage intelligence:** uses optical observations available in **2.0 days on average**, advancing assessment by **4.3 days**.
+- 🛰️ **Degraded multimodal evidence:** combines pre-disaster optical imagery with early post-disaster optical and SAR observations.
+- 🌍 **Reliable cross-disaster transfer:** couples DamageNet with ReliaDA to adapt labeled historical knowledge to unseen events.
+- 🏆 **Strong accuracy:** reaches **67.18% mIoU** with PVTv2-b3 and **60.15% mIoU** with ResNet-18.
+
+## 🔥 News
 
 - **2026-08-07:** Renamed and aligned the public codebase with the DisasterEO manuscript, including model modules, training stages, configurations, inference commands, and documentation.
 - **2025-03-09:** Released the initial code, dataset, and model weights.
 
-## Overview
+## 🎬 Qualitative Results
 
-Emergency damage mapping cannot always wait for cloud-free post-disaster imagery. DisasterEO addresses the compound uncertainty caused by degraded early observations and distribution shifts between historical and newly occurring disasters.
+<p align="center">
+  <a href="https://github.com/user-attachments/assets/3f40842c-b0d3-4548-a405-930d1b0bf18b">
+    <img src="./assets/disastereo_demo.gif" width="1000" alt="Automatically looping DisasterEO building damage assessment results">
+  </a>
+</p>
+
+## 👀 Overview
+
+DisasterEO assesses building damage from the first usable observations: pre-disaster optical imagery plus early, potentially degraded post-disaster optical and SAR data. **DamageNet** separates stable structure from damage evidence, while **ReliaDA** transfers that knowledge to unlabeled events through confidence-filtered pseudo-labels, domain alignment, and EMA stabilization.
 
 ```mermaid
 flowchart LR
-    A["Pre-disaster optical"] --> D["DamageNet"]
+    A["Pre-disaster optical"] --> D["DamageNet<br/>SIE · TDD · CRLA"]
     B["Early post-disaster optical"] --> D
     C["Early post-disaster SAR"] --> D
-    D --> E["SIE: spatial interaction"]
-    E --> F["TDD: task-decoupled decoding"]
-    F --> G["CRLA: change-routed attention"]
-    G --> H["ReliaDA"]
-    H --> I["CPG: filtered pseudo-labels"]
-    H --> J["DAD: domain alignment"]
-    H --> K["EMA: temporal stabilization"]
-    I --> L["Building damage map"]
-    J --> L
-    K --> L
+    D --> R["ReliaDA<br/>CPG · DAD · EMA"]
+    R --> O["Background · Intact · Damaged · Destroyed"]
 ```
 
-### DamageNet: observation reliability
-
-- **Spatial Interaction Encoder (SIE)** propagates semantic context top-down and refines spatial detail bottom-up across feature scales.
-- **Task-Decoupled Decoder (TDD)** separates stable pre-disaster building localization from change-sensitive damage grading.
-- **Change-Routed Linear Attention (CRLA)** combines multi-kernel change encoding, linear attention, and sparse expert routing for heterogeneous damage patterns.
-
-### ReliaDA: transfer reliability
-
-- **Confidence-Filtered Pseudo-label Generation (CPG)** retains target pixels using class-specific confidence thresholds.
-- **Domain Adversarial Discriminator (DAD)** constrains source-target feature discrepancy.
-- **Exponential Moving Average (EMA)** stabilizes teacher predictions during target-event adaptation.
-
-The output taxonomy contains four classes: **background**, **intact**, **damaged**, and **destroyed**.
-
-## Results
+## 📊 Results
 
 ### Global cross-disaster benchmark
 
@@ -97,11 +82,7 @@ The early setting advances mean data availability by **4.3 days** while retainin
 
 The 2025 Southern California wildfires are excluded from source training, target adaptation, model selection, and hyperparameter tuning. DisasterEO with PVTv2-b3 achieves **94.69% OA**, **63.14% mF1**, and **53.70% mIoU** in this independent evaluation. [Download weights](https://drive.google.com/file/d/1Wly0jafTLFumS5n3ZD8OZPGlXPudx7jB/view?usp=sharing).
 
-## Demo
-
-https://github.com/user-attachments/assets/3f40842c-b0d3-4548-a405-930d1b0bf18b
-
-## Dataset
+## 🌍 Dataset
 
 The benchmark contains **13 global disaster events from 2020 to 2024**, representing approximately **282,574 buildings** across five natural hazards and two human-induced disaster types. Ten events form the labeled source domains; the Hawaii and Boulder wildfires and the Derna flood form the unlabeled target domains. The 2025 Southern California wildfires are reserved as an independent local case.
 
@@ -149,7 +130,7 @@ File stems follow this pattern:
 
 </details>
 
-## Installation
+## 🛠️ Preparation
 
 ```bash
 git clone https://github.com/KotlinWang/DisasterEO.git
@@ -165,7 +146,9 @@ pip install -r requirements.txt
 
 Use the PyTorch build that matches your CUDA runtime when CUDA 12.9 is unavailable.
 
-## Training
+## 🎯 Usage
+
+### Training
 
 Set `root_dir` and `gpu_ids` in the selected YAML file, then run both training stages:
 
@@ -194,9 +177,9 @@ HF_ENDPOINT=https://hf-mirror.com \
   bash train_disastereo.sh configs/disastereo_resnet18.yaml
 ```
 
-## Inference
+### Inference
 
-### Global target events
+#### Global target events
 
 ```bash
 python script/infer_disastereo.py \
@@ -210,7 +193,7 @@ python script/infer_disastereo.py \
 
 The default event prefixes evaluate Hawaii, Derna, and Boulder. Override them with `--target-events`, for example `--target-events hawaii`.
 
-### Independent Southern California case
+#### Independent Southern California case
 
 ```bash
 python script/infer_local_case.py \
@@ -223,7 +206,7 @@ python script/infer_local_case.py \
 
 Raw class maps and colorized predictions are saved in timestamped `raw/` and `color/` directories.
 
-## Code Structure
+## 🗂️ Code Structure
 
 ```text
 configs/
@@ -248,11 +231,11 @@ script/
 `-- infer_local_case.py
 ```
 
-## Acknowledgements
+## 🤝 Acknowledgements
 
 We thank [BRIGHT](https://github.com/ChenHongruixuan/BRIGHT), Capella Space Open Data, Umbra Open Data, the Vantor Open Data Program, Google Earth, and Los Angeles County for the data resources used to construct and validate the benchmark.
 
-## Citation
+## 📄 Citation
 
 If DisasterEO supports your research, please cite the manuscript:
 
@@ -266,6 +249,6 @@ If DisasterEO supports your research, please cite the manuscript:
 }
 ```
 
-## Contact
+## 📬 Contact
 
 For questions, contact **Zijie Wang** (`zijie.wang@whu.edu.cn`) or **Wei He** (`weihe1990@whu.edu.cn`).
