@@ -59,7 +59,7 @@ flowchart LR
 ### Global cross-disaster benchmark
 
 | Method | Backbone | OA | mF1 | mIoU | Weights |
-|:---|:---|---:|---:|---:|:---:|
+|:---:|:---:|:---:|:---:|:---:|:---:|
 | DamageNet | MobileNetv4 | 92.59 | 67.22 | 54.41 | [Download](https://drive.google.com/file/d/1nA4hW5w-32yXguO21BsJpyzk9gA5N7Nq/view?usp=sharing) |
 | DamageNet | ResNet-18 | 92.60 | 68.02 | 55.10 | [Download](https://drive.google.com/file/d/13zMy3p1qwd8eWNJCoLhmX_Op5zUw5SpX/view?usp=drive_link) |
 | DamageNet | PVTv2-b3 | 93.90 | 71.62 | 59.00 | [Download](https://drive.google.com/file/d/1jbhKC7sTcDCaHPbHx38j6b53C0HwpEex/view?usp=sharing) |
@@ -72,7 +72,7 @@ All values are percentages. DamageNet is the source-trained model; DisasterEO co
 ### Timeliness
 
 | Observation setting | Mean optical availability | DisasterEO mIoU |
-|:---|---:|---:|
+|:---:|:---:|:---:|
 | Later, clearer post-disaster optical imagery | 6.3 days | 64.91 |
 | **Early, timely post-disaster optical imagery** | **2.0 days** | **60.15** |
 
