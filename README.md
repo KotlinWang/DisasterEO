@@ -45,14 +45,9 @@
 
 DisasterEO assesses building damage from the first usable observations: pre-disaster optical imagery plus early, potentially degraded post-disaster optical and SAR data. **DamageNet** separates stable structure from damage evidence, while **ReliaDA** transfers that knowledge to unlabeled events through confidence-filtered pseudo-labels, domain alignment, and EMA stabilization.
 
-```mermaid
-flowchart LR
-    A["Pre-disaster optical"] --> D["DamageNet<br/>SIE · TDD · CRLA"]
-    B["Early post-disaster optical"] --> D
-    C["Early post-disaster SAR"] --> D
-    D --> R["ReliaDA<br/>CPG · DAD · EMA"]
-    R --> O["Background · Intact · Damaged · Destroyed"]
-```
+<p align="center">
+  <img src="./assets/disastereo_framework.png" width="100%" alt="Reliability-aware DisasterEO damage assessment framework">
+</p>
 
 ## 📊 Results
 
