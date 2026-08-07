@@ -12,7 +12,7 @@ from datetime import datetime
 import albumentations as A
 from albumentations.pytorch import ToTensorV2
 
-from model.unidaf3.change import Change
+from model.disastereo import DamageNet
 # from model.ablation.baseline_sie.change import Change
 # from model.ablation.baseline.change import Change
 # from model.ablation.baseline_tad.change import Change
@@ -119,7 +119,7 @@ def viz_feat(feats, output_dir):
 def infer_single_image(args):
     """对单张图像进行推理"""
     # 设置模型
-    model = Change('resnet18.fb_swsl_ig1b_ft_in1k', 2, 4, 128)
+    model = DamageNet('resnet18.fb_swsl_ig1b_ft_in1k', 2, 4, 128)
     model = model.cuda()
     model.eval()
     
@@ -188,7 +188,7 @@ if __name__ == "__main__":
     
     # 模型和输出设置
     parser.add_argument('--existing_weight_path', type=str,
-                        default='./saved_weights/AegisDA/unidaf3_resnet18_cross/best_sk_model.pth',
+                        default='./saved_weights/DisasterEO/disastereo_resnet18/best_disastereo.pth',
                         help='预训练模型权重路径')
     parser.add_argument('--output_dir', type=str, default='./inference_results_single',
                         help='预测结果保存目录')

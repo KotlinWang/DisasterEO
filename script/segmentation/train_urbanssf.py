@@ -15,7 +15,7 @@ import torch.nn.functional as F
 import torch.optim as optim
 from torch.utils.data import DataLoader
 from tqdm import tqdm
-from dataset.make_data_loader_baseline import MultimodalDamageAssessmentDatset
+from dataset.make_data_loader_baseline import MultimodalDamageAssessmentDataset
 from model.urbanssf_s.umamba_s import UMamba
 from datetime import datetime
 
@@ -115,7 +115,7 @@ class Trainer(object):
         best_mIoU = 0.0
         best_round = []
         torch.cuda.empty_cache()
-        train_dataset = MultimodalDamageAssessmentDatset(self.args.root_path, self.args.train_data_name_list, crop_size=self.args.crop_size, type='train')
+        train_dataset = MultimodalDamageAssessmentDataset(self.args.root_path, self.args.train_data_name_list, crop_size=self.args.crop_size, type='train')
         train_data_loader = DataLoader(train_dataset, batch_size=self.args.train_batch_size, shuffle=True, pin_memory=True, num_workers=self.args.num_workers, drop_last=True)
         train_data_loader = self.fabric.setup_dataloaders(train_data_loader)
 
@@ -182,7 +182,7 @@ class Trainer(object):
     def validation(self):
         self.fabric.print('---------starting validation-----------')
         self.evaluator.reset()
-        dataset = MultimodalDamageAssessmentDatset(self.args.root_path, self.args.val_data_name_list, crop_size=1024, type='test')
+        dataset = MultimodalDamageAssessmentDataset(self.args.root_path, self.args.val_data_name_list, crop_size=1024, type='test')
         val_data_loader = DataLoader(dataset, batch_size=self.args.eval_batch_size, pin_memory=True, num_workers=4, drop_last=False)
         val_data_loader = self.fabric.setup_dataloaders(val_data_loader)
         torch.cuda.empty_cache()

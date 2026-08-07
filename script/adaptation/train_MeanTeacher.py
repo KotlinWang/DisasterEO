@@ -16,7 +16,7 @@ import torch.nn.functional as F
 import torch.optim as optim
 from torch.utils.data import DataLoader
 from tqdm import tqdm
-from dataset.make_data_loader_baseline import MultimodalDamageAssessmentDatset
+from dataset.make_data_loader_baseline import MultimodalDamageAssessmentDataset
 from model.MeanTeacher.network import MTNetwork
 from datetime import datetime
 from model.MeanTeacher.utils.init_func import init_weight, group_weight
@@ -114,11 +114,11 @@ class Trainer(object):
 
         best_round = []
         torch.cuda.empty_cache()
-        train_dataset_source = MultimodalDamageAssessmentDatset(
+        train_dataset_source = MultimodalDamageAssessmentDataset(
             self.args.root_path, self.args.source_data_name_list,
             crop_size=self.args.crop_size, type='train'
         )
-        train_dataset_target = MultimodalDamageAssessmentDatset(
+        train_dataset_target = MultimodalDamageAssessmentDataset(
             self.args.root_path, self.args.target_data_name_list,
             crop_size=self.args.crop_size, type='train'
         )
@@ -272,7 +272,7 @@ class Trainer(object):
     def validation(self):
         print('---------starting validation-----------')
         self.evaluator.reset()
-        dataset = MultimodalDamageAssessmentDatset(self.args.root_path, self.args.holdout_data_name_list, crop_size=1024, type='test')
+        dataset = MultimodalDamageAssessmentDataset(self.args.root_path, self.args.holdout_data_name_list, crop_size=1024, type='test')
         val_data_loader = DataLoader(dataset, batch_size=self.args.eval_batch_size, num_workers=1, drop_last=False)
         torch.cuda.empty_cache()
 

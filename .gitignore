@@ -1,0 +1,17 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+
+.env
+.venv/
+venv/
+
+saved_weights/
+inference_results/
+lightning_logs/
+*.pth
+*.ckpt
+
+build/
+dist/
+*.egg-info/

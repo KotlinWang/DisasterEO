@@ -1,0 +1,45 @@
+dataset: 'DisasterEO'
+root_dir: '/path/to/DisasterEO'
+train_list: 'DisasterSet/train.txt'
+val_list: 'DisasterSet/val.txt'
+
+# Hawaii wildfire, Derna flood, and Boulder (Marshall) wildfire.
+target_event_list: ['hawaii', 'libya', 'marshall']
+train_batch_size: 4
+eval_batch_size: 1
+crop_size: 640
+
+damagenet_epochs: 105
+reliada_epochs: 105
+model_param_path: './saved_weights'
+gpu_ids: '0'
+precision: 'bf16-mixed'
+seed: 1260
+fabric_seed: 3047
+
+resume: false
+resume_path: null
+learning_rate: 0.0001
+weight_decay: 0.005
+num_workers: 8
+
+model_type: 'disastereo_mobilenetv4'
+local_case: false
+backbone: 'mobilenetv4_conv_small.e1200_r224_in1k'
+hidden_dim: 128
+loc_classes: 2
+clf_classes: 4
+
+tea_eval_size: 640
+stu_eval_size: 1024
+ema_decay: 0.999
+sup_only_epoch: 0
+ema_update_freq: 1
+kd_temperature: 4.0
+kd_alpha: 0.5
+distillation_start_epoch: 5
+gradient_accumulation_steps: 1
+disc_lr_scale: 0.5
+
+# CPG thresholds ordered as background, intact, damaged, destroyed.
+class_thresholds: [0.7, 0.6, 0.6, 0.7]

@@ -10,16 +10,16 @@ import torch.nn.functional as F
 from functools import partial
 from collections import OrderedDict
 from model.MeanTeacher.base_model import resnet50
-from model.unidaf3.change import Change
+from model.disastereo import DamageNet
 
 
 class MTNetwork(nn.Module):
     def __init__(self):
         super(MTNetwork, self).__init__()
         # student network
-        self.branch1 = Change('resnet18.fb_swsl_ig1b_ft_in1k', 2, 4, 128)
+        self.branch1 = DamageNet('resnet18.fb_swsl_ig1b_ft_in1k', 2, 4, 128)
         # teacher network
-        self.branch2 = Change('resnet18.fb_swsl_ig1b_ft_in1k', 2, 4, 128)
+        self.branch2 = DamageNet('resnet18.fb_swsl_ig1b_ft_in1k', 2, 4, 128)
 
         self.ema_decay = 0.99
 

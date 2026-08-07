@@ -16,8 +16,8 @@ import torch.nn.functional as F
 import torch.optim as optim
 from torch.utils.data import DataLoader
 from tqdm import tqdm
-from dataset.make_data_loader_baseline import MultimodalDamageAssessmentDatset
-from model.unidaf3.change import Change
+from dataset.make_data_loader_baseline import MultimodalDamageAssessmentDataset
+from model.disastereo import DamageNet
 from datetime import datetime
 from model.ADVENT.advent import Discriminator, DomainAdversarialEntropyLoss
 
@@ -75,7 +75,7 @@ class Trainer(object):
         # Create the deep learning model. Here we show how to use UNet or SiamCRNN.
         # Create the deep learning model. Here we show how to use UNet or SiamCRNN.
         with self.fabric.device:
-            self.deep_model = Change('resnet18.fb_swsl_ig1b_ft_in1k', 2, 4, 128) 
+            self.deep_model = DamageNet('resnet18.fb_swsl_ig1b_ft_in1k', 2, 4, 128)
             self.discriminator = Discriminator(num_classes=2, ndf=128)
 
         if args.resume is not None:
@@ -118,8 +118,8 @@ class Trainer(object):
         source_label = 0
         target_label = 1
     
-        train_dataset_source = MultimodalDamageAssessmentDatset(self.args.root_path, self.args.source_data_name_list, crop_size=self.args.crop_size, type='train')
-        train_dataset_target = MultimodalDamageAssessmentDatset(self.args.root_path, self.args.target_data_name_list, crop_size=self.args.crop_size, type='train')
+        train_dataset_source = MultimodalDamageAssessmentDataset(self.args.root_path, self.args.source_data_name_list, crop_size=self.args.crop_size, type='train')
+        train_dataset_target = MultimodalDamageAssessmentDataset(self.args.root_path, self.args.target_data_name_list, crop_size=self.args.crop_size, type='train')
 
         train_data_loader_source = DataLoader(train_dataset_source, batch_size=self.args.train_batch_size, shuffle=True, num_workers=self.args.num_workers, drop_last=False)
         train_data_loader_target = DataLoader(train_dataset_target, batch_size=self.args.train_batch_size, shuffle=True, num_workers=self.args.num_workers, drop_last=False)
@@ -251,7 +251,7 @@ class Trainer(object):
     def validation(self):
         print('---------starting validation-----------')
         self.evaluator.reset()
-        dataset = MultimodalDamageAssessmentDatset(self.args.root_path, self.args.holdout_data_name_list, crop_size=1024, type='test')
+        dataset = MultimodalDamageAssessmentDataset(self.args.root_path, self.args.holdout_data_name_list, crop_size=1024, type='test')
         val_data_loader = DataLoader(dataset, batch_size=self.args.eval_batch_size, num_workers=1, drop_last=False)
         torch.cuda.empty_cache()
         

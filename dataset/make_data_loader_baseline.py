@@ -11,8 +11,8 @@ def img_loader(path):
     img = np.array(Image.open(path), np.float32)
     return img
 
-class MultimodalDamageAssessmentDatset(Dataset):
-    def __init__(self, dataset_path, data_list, crop_size, type='train', data_loader=img_loader, suffix='.tif', mapping=False):
+class MultimodalDamageAssessmentDataset(Dataset):
+    def __init__(self, dataset_path, data_list, crop_size, type='train', data_loader=img_loader, suffix='.tif', local_case=False):
         self.dataset_path = dataset_path
         self.data_list = data_list
         self.loader = data_loader
@@ -20,7 +20,7 @@ class MultimodalDamageAssessmentDatset(Dataset):
         self.data_pro_type = self.type
         self.suffix = suffix
         self.crop_size = crop_size
-        self.mapping = mapping
+        self.local_case = local_case
 
     def __transforms(self, aug, pre_img, post_opt_img, post_sar_img, label):
         if aug:
@@ -67,7 +67,7 @@ class MultimodalDamageAssessmentDatset(Dataset):
         return len(self.data_list)
         
     def load_img_and_mask(self, index):
-        if not self.mapping:
+        if not self.local_case:
             pre_path = os.path.join(self.dataset_path, 'DisasterSet', 'pre-event', self.data_list[index] + '_pre_disaster' + self.suffix)
             post_sar_path = os.path.join(self.dataset_path, 'DisasterSet', 'post-event-sar', self.data_list[index] + '_post_disaster_sar'  + self.suffix)
             post_opt_path = os.path.join(self.dataset_path, 'DisasterSet', 'post-event-opt', self.data_list[index] + '_post_disaster_opt'  + self.suffix)
