@@ -243,7 +243,3 @@ If DisasterEO supports your research, please cite the manuscript:
   url    = {https://github.com/KotlinWang/DisasterEO}
 }
 ```
-
-## 📬 Contact
-
-For questions, contact **Zijie Wang** (`zijie.wang@whu.edu.cn`) or **Wei He** (`weihe1990@whu.edu.cn`).
