@@ -2,9 +2,7 @@
   <img src="./assets/disastereo_banner_4k.jpg" width="100%" alt="DisasterEO: early multimodal Earth observation for building damage assessment">
 </p>
 
-<p align="center">
-  <strong>Before Clear Imagery Arrives: DisasterEO for Cross-Disaster Building Damage Assessment</strong>
-</p>
+<h1 align="center">Before Clear Imagery Arrives: DisasterEO for Cross-Disaster Building Damage Assessment</h1>
 
 <p align="center">
   <a href="https://zenodo.org/records/18918459"><img src="https://img.shields.io/badge/Zenodo-Dataset-1682D4?logo=zenodo&logoColor=white" alt="Zenodo dataset"></a>
@@ -38,7 +36,7 @@
 DisasterEO targets the interval before clear post-disaster optical imagery or target-event annotations are available. DamageNet anchors building localization in stable pre-disaster geometry and routes degraded optical-SAR evidence to damage grading. ReliaDA then adapts across disasters using only unlabeled target imagery: confident class-specific pseudo-labels transfer damage semantics, localization-space adversarial alignment reduces geometric shift, and EMA stabilizes supervision.
 
 <p align="center">
-  <img src="./assets/disastereo_framework.png" width="100%" alt="Reliability-aware DisasterEO damage assessment framework">
+  <img src="./assets/disastereo_framework.png" width="100%" alt="DisasterEO cross-disaster building styles, damage patterns, observation timing, and multimodal evidence">
 </p>
 
 <table align="center">
