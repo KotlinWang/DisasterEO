@@ -54,13 +54,88 @@ def partition_dataset(cfg):
         )
 
     cfg["source_data_name_list"] = source_samples
-    cfg["holdout_data_name_list"] = target_samples
-    cfg["target_data_name_list"] = target_samples
+    cfg["target_unlabeled_data_name_list"] = target_samples
 
     print(f"Target events: {cfg['target_event_list']}")
     print(
-        f"Source samples: {len(source_samples)}; target samples: {len(target_samples)}"
+        f"Source labeled samples: {len(source_samples)}; "
+        f"target unlabeled samples: {len(target_samples)}"
     )
+    print("Target annotations are not loaded during either training stage.")
+
+
+def write_protocol_record(cfg, config_path, output_dir):
+    import json
+    import yaml
+
+    runtime_keys = {
+        "source_data_name_list",
+        "target_unlabeled_data_name_list",
+    }
+    resolved_config = {key: value for key, value in cfg.items() if key not in runtime_keys}
+    resolved_config["config_source"] = os.path.abspath(config_path)
+
+    with open(
+        os.path.join(output_dir, "resolved_config.yaml"),
+        "w",
+        encoding="utf-8",
+    ) as file:
+        yaml.safe_dump(resolved_config, file, sort_keys=False)
+
+    stages = cfg.get("run_stages", ["damagenet", "reliada"])
+    protocol = {
+        "protocol": "label-withheld-manuscript-objective-v2",
+        "run_stages": stages,
+        "source_labels_used_for_training": True,
+        "target_labels_used_for_training": False,
+        "target_labels_used_for_model_selection": False,
+        "source_training_objective": "Eq. (23): localization + damage",
+        "target_pseudo_label_objective": "Eq. (20): damage only",
+        "domain_alignment_objective": "Eq. (25): localization gradient reversal",
+        "damage_net_selection": (
+            f"final epoch ({cfg['damagenet_epochs']})"
+            if "damagenet" in stages
+            else "pre-locked external initialization"
+        ),
+        "relia_da_selection": (
+            f"final epoch ({cfg['reliada_epochs']})"
+            if "reliada" in stages
+            else "not run"
+        ),
+        "damagenet_components": cfg.get(
+            "damagenet_components",
+            {"sie": True, "tdd": True, "crla": True},
+        ),
+        "reliada_components": cfg.get(
+            "reliada_components",
+            {"cpg": True, "dad": True, "ema": True},
+        ),
+        "post_disaster_evidence": cfg.get(
+            "post_disaster_evidence",
+            "optical_sar",
+        ),
+        "dataset_dir": cfg.get("dataset_dir", "DisasterSet"),
+        "source_sample_count": len(cfg["source_data_name_list"]),
+        "target_unlabeled_sample_count": len(
+            cfg["target_unlabeled_data_name_list"]
+        ),
+        "target_events": cfg["target_event_list"],
+    }
+    with open(
+        os.path.join(output_dir, "protocol.json"),
+        "w",
+        encoding="utf-8",
+    ) as file:
+        json.dump(protocol, file, indent=2)
+        file.write("\n")
+
+    for filename, key in (
+        ("source_labeled_samples.txt", "source_data_name_list"),
+        ("target_unlabeled_samples.txt", "target_unlabeled_data_name_list"),
+    ):
+        with open(os.path.join(output_dir, filename), "w", encoding="utf-8") as file:
+            file.write("\n".join(cfg[key]))
+            file.write("\n")
 
 
 def parse_args():
@@ -91,6 +166,23 @@ def main():
 
     with open(args.config, "r", encoding="utf-8") as file:
         cfg = yaml.safe_load(file)
+
+    stages = cfg.get("run_stages", ["damagenet", "reliada"])
+    valid_stages = {"damagenet", "reliada"}
+    if not stages or len(stages) != len(set(stages)) or not set(stages) <= valid_stages:
+        raise ValueError(
+            "run_stages must contain unique values from ['damagenet', 'reliada']."
+        )
+    if (
+        "reliada" in stages
+        and "damagenet" not in stages
+        and not cfg.get("damagenet_init_checkpoint")
+    ):
+        raise ValueError(
+            "A ReliaDA-only run requires damagenet_init_checkpoint to identify "
+            "the pre-locked source initialization."
+        )
+    cfg["run_stages"] = stages
 
     os.environ["CUDA_VISIBLE_DEVICES"] = str(cfg["gpu_ids"])
     seed_everything(cfg.get("seed", 1260))
@@ -124,9 +216,13 @@ def main():
     fabric.seed_everything(cfg.get("fabric_seed", 3047) + fabric.global_rank)
     if fabric.global_rank == 0:
         os.makedirs(model_save_dir, exist_ok=True)
+        write_protocol_record(cfg, args.config, model_save_dir)
+    fabric.barrier()
 
-    train_damagenet(cfg, fabric, model_save_dir)
-    train_reliada(cfg, fabric, model_save_dir)
+    if "damagenet" in stages:
+        train_damagenet(cfg, fabric, model_save_dir)
+    if "reliada" in stages:
+        train_reliada(cfg, fabric, model_save_dir)
 
 
 if __name__ == "__main__":

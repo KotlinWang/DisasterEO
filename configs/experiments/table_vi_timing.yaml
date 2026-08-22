@@ -1,0 +1,10 @@
+base_config: ../disastereo_resnet18.yaml
+experiments:
+  - id: table_vi_later_clear
+    overrides:
+      model_type: table_vi_later_clear
+      dataset_dir: DisasterSet-Clear
+  - id: table_vi_early_timely
+    overrides:
+      model_type: table_vi_early_timely
+      dataset_dir: DisasterSet

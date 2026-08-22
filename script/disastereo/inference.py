@@ -1,3 +1,4 @@
+import json
 import os
 from datetime import datetime
 
@@ -9,8 +10,10 @@ from torch.utils.data import DataLoader
 from tqdm import tqdm
 
 from dataset.make_data_loader_baseline import MultimodalDamageAssessmentDataset
-from model.disastereo import DamageNet
+from model.disastereo import build_damagenet
 from util_func.metrics import Evaluator
+
+from .experiment import select_post_disaster_evidence
 
 
 DAMAGE_COLORS = {
@@ -59,6 +62,9 @@ class DisasterEOInference:
         hidden_dim=128,
         num_workers=1,
         use_tta=False,
+        dataset_dir="DisasterSet",
+        post_disaster_evidence="optical_sar",
+        damagenet_components=None,
     ):
         if not sample_names:
             raise ValueError("No samples were selected for inference.")
@@ -67,6 +73,7 @@ class DisasterEOInference:
 
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.evaluator = Evaluator(num_class=4)
+        self.post_disaster_evidence = post_disaster_evidence
         self.output_dir = os.path.join(
             output_dir,
             datetime.now().strftime("%Y%m%d_%H%M%S"),
@@ -83,6 +90,7 @@ class DisasterEOInference:
             type="test",
             suffix=".tif",
             local_case=local_case,
+            dataset_dir=dataset_dir,
         )
         self.data_loader = DataLoader(
             dataset,
@@ -91,11 +99,16 @@ class DisasterEOInference:
             drop_last=False,
         )
 
-        self.model = DamageNet(
-            backbone,
-            loc_classes=2,
-            clf_classes=4,
-            h_dim=hidden_dim,
+        model_config = {
+            "backbone": backbone,
+            "loc_classes": 2,
+            "clf_classes": 4,
+            "hidden_dim": hidden_dim,
+            "damagenet_components": damagenet_components
+            or {"sie": True, "tdd": True, "crla": True},
+        }
+        self.model = build_damagenet(
+            model_config,
             eval_size=1024,
             pretrained=False,
         )
@@ -132,6 +145,11 @@ class DisasterEOInference:
         with torch.no_grad():
             for data in tqdm(self.data_loader, desc="Inference"):
                 pre_opt, post_opt, post_sar, _, labels, sample_names = data
+                post_opt, post_sar = select_post_disaster_evidence(
+                    post_opt,
+                    post_sar,
+                    self.post_disaster_evidence,
+                )
                 inputs = torch.cat(
                     [
                         pre_opt.to(self.device),
@@ -149,8 +167,17 @@ class DisasterEOInference:
             "OA": 100 * self.evaluator.Pixel_Accuracy(),
             "mF1": 100 * self.evaluator.Mean_F1_socore(),
             "mIoU": 100 * self.evaluator.Mean_Intersection_over_Union(),
-            "class_IoU": 100 * self.evaluator.Intersection_over_Union(),
+            "class_IoU": (
+                100 * self.evaluator.Intersection_over_Union()
+            ).tolist(),
         }
+        with open(
+            os.path.join(self.output_dir, "metrics.json"),
+            "w",
+            encoding="utf-8",
+        ) as file:
+            json.dump(metrics, file, indent=2)
+            file.write("\n")
         print(
             f"OA: {metrics['OA']:.2f}; mF1: {metrics['mF1']:.2f}; "
             f"mIoU: {metrics['mIoU']:.2f}; class IoU: {metrics['class_IoU']}"

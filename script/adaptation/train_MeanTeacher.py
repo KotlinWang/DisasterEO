@@ -33,7 +33,7 @@ from lightning.fabric.loggers import CSVLogger
 class Trainer(object):
     """
     Trainer class that encapsulates model, optimizer, and data loading.
-    It can train the model and evaluate its performance on a holdout set.
+    It trains with source labels and exposes target evaluation only after training.
     """
 
     def __init__(self, args):
@@ -41,7 +41,7 @@ class Trainer(object):
         Initialize the Trainer with arguments from the command line or defaults.
 
         :param args: Argparse namespace containing:
-            - dataset, train_dataset_path, holdout_dataset_path, etc.
+            - dataset paths, model settings, and fixed training epochs
             - model_type, model_param_path, resume path for checkpoint
             - learning rate, weight decay, etc.
         """
@@ -81,6 +81,26 @@ class Trainer(object):
         with self.fabric.device:
             self.deep_model = MTNetwork()
 
+        if args.resume is not None:
+            if not os.path.isfile(args.resume):
+                raise FileNotFoundError(
+                    f"DamageNet initialization not found: {args.resume}"
+                )
+            checkpoint = torch.load(
+                args.resume,
+                map_location="cpu",
+                weights_only=True,
+            )
+            if "state_dict" in checkpoint:
+                checkpoint = checkpoint["state_dict"]
+            for branch in (self.deep_model.branch1, self.deep_model.branch2):
+                missing, unexpected = branch.load_state_dict(checkpoint, strict=False)
+                if missing or unexpected:
+                    raise RuntimeError(
+                        f"DamageNet checkpoint mismatch: {len(missing)} missing and "
+                        f"{len(unexpected)} unexpected keys."
+                    )
+
         # group weight and config optimizer
         base_lr = self.args.learning_rate_seg
         
@@ -92,11 +112,11 @@ class Trainer(object):
                                  weight_decay=args.weight_decay)
 
         # config lr policy
-        self.lr_scheduler_l = optim.lr_scheduler.CosineAnnealingWarmRestarts(
-            self.optimizer_l, T_0=15, T_mult=2
+        self.lr_scheduler_l = optim.lr_scheduler.CosineAnnealingLR(
+            self.optimizer_l, T_max=self.epochs
         )
-        self.lr_scheduler_r = optim.lr_scheduler.CosineAnnealingWarmRestarts(
-            self.optimizer_r, T_0=15, T_mult=2
+        self.lr_scheduler_r = optim.lr_scheduler.CosineAnnealingLR(
+            self.optimizer_r, T_max=self.epochs
         )
         
         self.deep_model = self.fabric.setup_module(self.deep_model)
@@ -105,22 +125,16 @@ class Trainer(object):
 
     def training(self):
         """
-        Main training loop that iterates over the training dataset for several steps (max_iters).
-        Prints intermediate losses and evaluates on holdout dataset periodically.
+        Train for the configured fixed epoch count without target-label evaluation.
         """
-        best_mIoU = 0.0
-        best_mIoU_fs = 0.0
-        best_mIoU_mix = 0.0
-
-        best_round = []
         torch.cuda.empty_cache()
         train_dataset_source = MultimodalDamageAssessmentDataset(
             self.args.root_path, self.args.source_data_name_list,
             crop_size=self.args.crop_size, type='train'
         )
         train_dataset_target = MultimodalDamageAssessmentDataset(
-            self.args.root_path, self.args.target_data_name_list,
-            crop_size=self.args.crop_size, type='train'
+            self.args.root_path, self.args.target_unlabeled_data_name_list,
+            crop_size=self.args.crop_size, type='train', load_labels=False
         )
 
         loader_src = self.fabric.setup_dataloaders(
@@ -157,7 +171,7 @@ class Trainer(object):
                 self.optimizer_r.zero_grad()
 
                 pre_s, post_s, sar_s, loc_gt, clf_gt, _ = src
-                pre_t, post_t, sar_t, _, _, _ = tgt
+                pre_t, post_t, sar_t, _ = tgt
 
                 pre_s = self.fabric.to_device(pre_s)
                 post_s = self.fabric.to_device(post_s)
@@ -250,29 +264,23 @@ class Trainer(object):
                     pbar.set_postfix(sup_loss=avg_sup, csst_loss=avg_csst, sup_t_loss=avg_sup_t, lr=lr)
             
             self.lr_scheduler_l.step()
-
-            val_mIoU, val_OA, val_IoU_of_each_class = self.validation()
-
-            if val_mIoU > best_mIoU:
-                self.fabric.save(os.path.join(self.model_save_path, f'best_model.pth'), self.deep_model.state_dict())
-                best_mIoU = val_mIoU
-                best_round = {
-                    'best iter': epoch + 1,
-                    'best mIoU': str(np.around(val_mIoU * 100, 2)),
-                    'best OA': str(np.around(val_OA * 100, 2)),
-                    'best sub class IoU': str(np.around(val_IoU_of_each_class * 100, 2))
-                }
-            else:
-                self.fabric.save(os.path.join(self.model_save_path, f'last_model.pth'), self.deep_model.state_dict())
-            self.fabric.print(best_round)
-            # self.deep_model.train()
+            self.fabric.save(
+                os.path.join(self.model_save_path, 'last_model.pth'),
+                self.deep_model.state_dict(),
+            )
             self.fabric.barrier()
 
+        final_path = os.path.join(self.model_save_path, 'final_model.pth')
+        self.fabric.save(final_path, self.deep_model.state_dict())
+        self.fabric.print(
+            f'Training complete at the pre-registered final epoch: {final_path}'
+        )
+        self.fabric.barrier()
 
-    def validation(self):
-        print('---------starting validation-----------')
+    def evaluate_after_training(self):
+        print('---------starting post-training evaluation-----------')
         self.evaluator.reset()
-        dataset = MultimodalDamageAssessmentDataset(self.args.root_path, self.args.holdout_data_name_list, crop_size=1024, type='test')
+        dataset = MultimodalDamageAssessmentDataset(self.args.root_path, self.args.evaluation_data_name_list, crop_size=1024, type='test')
         val_data_loader = DataLoader(dataset, batch_size=self.args.eval_batch_size, num_workers=1, drop_last=False)
         torch.cuda.empty_cache()
 
@@ -304,10 +312,11 @@ class Trainer(object):
 
         
         final_OA = self.evaluator.Pixel_Accuracy()
+        mF1 = self.evaluator.Mean_F1_socore()
         IoU_of_each_class = self.evaluator.Intersection_over_Union()
         mIoU = self.evaluator.Mean_Intersection_over_Union()
-        print(f'OA is {100 * final_OA}, mIoU is {100 * mIoU}, sub class IoU is {100 * IoU_of_each_class}')
-        return mIoU, final_OA, IoU_of_each_class
+        print(f'OA is {100 * final_OA}, mF1 is {100 * mF1}, mIoU is {100 * mIoU}, sub class IoU is {100 * IoU_of_each_class}')
+        return mIoU, mF1, final_OA, IoU_of_each_class
     
 
 def seed_everything(seed):
@@ -336,15 +345,14 @@ def remake_dataset(args):
                     remove_data_with_prefix(val_data_name_list, args.target_event_list)
     new_target_data = get_data_with_prefix(train_data_name_list, args.target_event_list) + \
                     get_data_with_prefix(val_data_name_list, args.target_event_list)
-    new_holdout_data = random.sample(new_target_data, int(len(new_target_data) * 1))
     args.source_data_name_list = new_source_data
-    args.target_data_name_list = new_target_data
-    args.holdout_data_name_list = new_holdout_data
+    args.target_unlabeled_data_name_list = new_target_data
+    args.evaluation_data_name_list = new_target_data
 
     # 只在主进程打印信息
     if os.environ.get('LOCAL_RANK', '0') == '0':
         print(f'Target event is {args.target_event_list}')
-        print(f'Source dataset length: {len(new_source_data)}; Holdout dataset length: {len(new_holdout_data)}; Target dataset length: {len(new_target_data)}')
+        print(f'Source labeled samples: {len(new_source_data)}; target unlabeled samples: {len(new_target_data)}')
 
 def main():
     parser = argparse.ArgumentParser(description="Training on AegisDA dataset")
@@ -353,10 +361,10 @@ def main():
     parser.add_argument('--root_path', type=str, default='/shared/kotlin/DATASET/AegisDA')
     parser.add_argument('--train_data_list_path', type=str, default='/shared/kotlin/DATASET/AegisDA/DisasterSet/train.txt')
     parser.add_argument('--val_data_list_path', type=str, default='/shared/kotlin/DATASET/AegisDA/DisasterSet/val.txt')
-    parser.add_argument('--target_event_list', type=list, default=['hawaii', 'libya', 'marshall'])
+    parser.add_argument('--target_event_list', nargs='+', default=['hawaii', 'libya', 'marshall'])
 
     
-    parser.add_argument('--train_batch_size', type=int, default=2)
+    parser.add_argument('--train_batch_size', type=int, default=4)
     parser.add_argument('--eval_batch_size', type=int, default=1)
     parser.add_argument('--crop_size', type=int, default=640)
     parser.add_argument('--train_data_name_list', type=list)
@@ -366,6 +374,7 @@ def main():
     parser.add_argument('--gpu_ids', type=str, default="2")
     parser.add_argument('--cuda', type=bool, default=True)
     parser.add_argument('--epochs', type=int, default=105)
+    parser.add_argument('--evaluate_after_training', action='store_true')
     parser.add_argument('--model_type', type=str, default='adaptation/meanteacher')
     parser.add_argument('--model_param_path', type=str, default='./saved_weights')
 
@@ -387,6 +396,8 @@ def main():
 
     trainer = Trainer(args)
     trainer.training()
+    if args.evaluate_after_training:
+        trainer.evaluate_after_training()
 
 if __name__ == '__main__':
     main()

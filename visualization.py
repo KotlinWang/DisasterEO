@@ -188,7 +188,7 @@ if __name__ == "__main__":
     
     # 模型和输出设置
     parser.add_argument('--existing_weight_path', type=str,
-                        default='./saved_weights/DisasterEO/disastereo_resnet18/best_disastereo.pth',
+                        default='./saved_weights/DisasterEO/disastereo_resnet18/disastereo_final.pth',
                         help='预训练模型权重路径')
     parser.add_argument('--output_dir', type=str, default='./inference_results_single',
                         help='预测结果保存目录')

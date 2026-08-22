@@ -1,0 +1,14 @@
+base_config: ../disastereo_resnet18.yaml
+experiments:
+  - id: table_v_sar_only
+    overrides:
+      model_type: table_v_sar_only
+      post_disaster_evidence: sar
+  - id: table_v_optical_only
+    overrides:
+      model_type: table_v_optical_only
+      post_disaster_evidence: optical
+  - id: table_v_optical_sar
+    overrides:
+      model_type: table_v_optical_sar
+      post_disaster_evidence: optical_sar

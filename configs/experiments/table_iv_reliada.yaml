@@ -1,0 +1,27 @@
+base_config: ../disastereo_resnet18.yaml
+experiments:
+  - id: table_iv_vii_cpg
+    overrides:
+      model_type: table_iv_vii_cpg
+      run_stages: [reliada]
+      reliada_components: {cpg: true, dad: false, ema: false}
+  - id: table_iv_viii_dad
+    overrides:
+      model_type: table_iv_viii_dad
+      run_stages: [reliada]
+      reliada_components: {cpg: false, dad: true, ema: false}
+  - id: table_iv_ix_cpg_dad
+    overrides:
+      model_type: table_iv_ix_cpg_dad
+      run_stages: [reliada]
+      reliada_components: {cpg: true, dad: true, ema: false}
+  - id: table_iv_x_cpg_ema
+    overrides:
+      model_type: table_iv_x_cpg_ema
+      run_stages: [reliada]
+      reliada_components: {cpg: true, dad: false, ema: true}
+  - id: table_iv_disastereo
+    overrides:
+      model_type: table_iv_disastereo
+      run_stages: [reliada]
+      reliada_components: {cpg: true, dad: true, ema: true}

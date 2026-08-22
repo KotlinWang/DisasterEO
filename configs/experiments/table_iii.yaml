@@ -1,0 +1,111 @@
+dataset_dir: DisasterSet
+target_events: [hawaii, libya, marshall]
+common_arguments:
+  dataset: DisasterEO
+  train_batch_size: 4
+  crop_size: 640
+  epochs: 105
+  evaluate_after_training: true
+  weight_decay: 0.005
+  num_workers: 8
+
+experiments:
+  - id: table_iii_unet
+    method: UNet
+    paradigm: source_only
+    entrypoint: script/segmentation/train_unet.py
+    arguments: {learning_rate: 0.0001}
+  - id: table_iii_deeplabv3plus
+    method: DeepLabv3+
+    paradigm: source_only
+    entrypoint: script/segmentation/train_deeplabv3.py
+    arguments: {learning_rate: 0.0001}
+  - id: table_iii_unetformer
+    method: UNetFormer
+    paradigm: source_only
+    entrypoint: script/segmentation/train_unetformer.py
+    arguments: {learning_rate: 0.0001}
+  - id: table_iii_uanet
+    method: UANet
+    paradigm: source_only
+    entrypoint: script/segmentation/train_uanet.py
+    arguments: {learning_rate: 0.0001}
+  - id: table_iii_urbanssf
+    method: UrbanSSF
+    paradigm: source_only
+    entrypoint: script/segmentation/train_urbanssf.py
+    arguments: {learning_rate: 0.0001}
+  - id: table_iii_cfdnet
+    method: CFDNet
+    paradigm: source_only
+    entrypoint: script/segmentation/train_cfdnet.py
+    arguments: {learning_rate: 0.0001}
+  - id: table_iii_siamcrnn
+    method: SiamCRNN
+    paradigm: source_only
+    entrypoint: script/change/train_siamcrnn.py
+    arguments: {learning_rate: 0.0001}
+  - id: table_iii_siamattnunet
+    method: SiamAttnUNet
+    paradigm: source_only
+    entrypoint: script/change/train_siamattnunet.py
+    arguments: {learning_rate: 0.0001}
+  - id: table_iii_acabfnet
+    method: ACABFNet
+    paradigm: source_only
+    entrypoint: script/change/train_acabfnet.py
+    arguments: {learning_rate: 0.0001}
+  - id: table_iii_damageformer
+    method: DamageFormer
+    paradigm: source_only
+    entrypoint: script/change/train_damageformer.py
+    arguments: {learning_rate: 0.0001}
+  - id: table_iii_changeformer
+    method: ChangeFormer
+    paradigm: source_only
+    entrypoint: script/change/train_changeformer.py
+    arguments: {learning_rate: 0.0001}
+  - id: table_iii_changemamba
+    method: ChangeMamba
+    paradigm: source_only
+    entrypoint: script/change/train_changemamba.py
+    arguments: {learning_rate: 0.0001}
+  - id: table_iii_damagecat
+    method: DamageCAT
+    paradigm: source_only
+    entrypoint: script/change/train_damagecat.py
+    arguments: {learning_rate: 0.0001}
+  - id: table_iii_mean_teacher
+    method: MeanTeacher on DamageNet
+    paradigm: adaptation
+    entrypoint: script/adaptation/train_MeanTeacher.py
+    arguments: {learning_rate_seg: 0.0001, learning_rate_dis: 0.0001}
+  - id: table_iii_adaptseg
+    method: AdaptSeg on DamageNet
+    paradigm: adaptation
+    entrypoint: script/adaptation/train_adaptseg.py
+    arguments: {learning_rate_seg: 0.0001, learning_rate_dis: 0.0001}
+  - id: table_iii_advent
+    method: AdvEnt on DamageNet
+    paradigm: adaptation
+    entrypoint: script/adaptation/train_advent.py
+    arguments: {learning_rate_seg: 0.0001, learning_rate_dis: 0.0001}
+
+related_disastereo_configs:
+  - configs/disastereo_mobilenetv4.yaml
+  - configs/disastereo_resnet18.yaml
+  - configs/disastereo_pvtv2_b3.yaml
+
+unavailable_rows:
+  - method: SAM-CD
+    reason: No SAM-CD model or training entrypoint exists in the public history.
+  - method: BGPLL
+    reason: No BGPLL model or training entrypoint exists in the public history.
+  - method: ReliaDA on UNetFormer
+    reason: No method-specific localization-output adapter exists in the public history.
+  - method: ReliaDA on UrbanSSF
+    reason: No method-specific localization-output adapter exists in the public history.
+  - method: ReliaDA on SiamCRNN
+    reason: No method-specific localization-output adapter exists in the public history.
+  - method: ReliaDA on DamageCAT
+    reason: No method-specific localization-output adapter exists in the public history.

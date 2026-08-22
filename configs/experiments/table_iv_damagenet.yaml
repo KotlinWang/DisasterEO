@@ -1,0 +1,42 @@
+base_config: ../disastereo_resnet18.yaml
+experiments:
+  - id: table_iv_baseline
+    overrides:
+      model_type: table_iv_baseline
+      run_stages: [damagenet]
+      damagenet_components: {sie: false, tdd: false, crla: false}
+  - id: table_iv_i_sie
+    overrides:
+      model_type: table_iv_i_sie
+      run_stages: [damagenet]
+      damagenet_components: {sie: true, tdd: false, crla: false}
+  - id: table_iv_ii_tdd
+    overrides:
+      model_type: table_iv_ii_tdd
+      run_stages: [damagenet]
+      damagenet_components: {sie: false, tdd: true, crla: false}
+  - id: table_iv_iii_crla
+    overrides:
+      model_type: table_iv_iii_crla
+      run_stages: [damagenet]
+      damagenet_components: {sie: false, tdd: false, crla: true}
+  - id: table_iv_iv_sie_tdd
+    overrides:
+      model_type: table_iv_iv_sie_tdd
+      run_stages: [damagenet]
+      damagenet_components: {sie: true, tdd: true, crla: false}
+  - id: table_iv_v_sie_crla
+    overrides:
+      model_type: table_iv_v_sie_crla
+      run_stages: [damagenet]
+      damagenet_components: {sie: true, tdd: false, crla: true}
+  - id: table_iv_vi_tdd_crla
+    overrides:
+      model_type: table_iv_vi_tdd_crla
+      run_stages: [damagenet]
+      damagenet_components: {sie: false, tdd: true, crla: true}
+  - id: table_iv_damagenet
+    overrides:
+      model_type: table_iv_damagenet
+      run_stages: [damagenet]
+      damagenet_components: {sie: true, tdd: true, crla: true}
