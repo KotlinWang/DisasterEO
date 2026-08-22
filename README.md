@@ -36,7 +36,7 @@
 DisasterEO targets the interval before clear post-disaster optical imagery or target-event annotations are available. DamageNet anchors building localization in stable pre-disaster geometry and routes degraded optical-SAR evidence to damage grading. ReliaDA then adapts across disasters using only unlabeled target imagery: confident class-specific pseudo-labels transfer damage semantics, localization-space adversarial alignment reduces geometric shift, and EMA stabilizes supervision.
 
 <p align="center">
-  <img src="./assets/disastereo_framework.png" width="100%" alt="DisasterEO cross-disaster building styles, damage patterns, observation timing, and multimodal evidence">
+  <img src="./assets/disastereo_framework.png" width="100%" alt="DisasterEO two-stage framework for early cross-disaster building damage mapping">
 </p>
 
 <table align="center">
