@@ -2,8 +2,6 @@
   <img src="./assets/disastereo_banner_4k.jpg" width="100%" alt="DisasterEO: early multimodal Earth observation for building damage assessment">
 </p>
 
-<h1 align="center">DisasterEO</h1>
-
 <p align="center">
   <strong>Before Clear Imagery Arrives: DisasterEO for Cross-Disaster Building Damage Assessment</strong>
 </p>
