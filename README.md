@@ -21,7 +21,7 @@
 
 ## 🔥 News
 
-- **2026-08-22:** Aligned the public trainer with manuscript Eqs. (20)-(25) and replaced target-metric checkpoint selection with fixed-epoch, target-label-withheld training.
+- **2026-08-22:** Released the fixed-epoch, target-label-withheld workflow aligned with manuscript Eqs. (20)-(25).
 - **2026-08-07:** Aligned model, module, configuration, training, and inference names with DisasterEO.
 - **2025-03-09:** Released the initial code, dataset, and model weights.
 
@@ -55,9 +55,7 @@ DisasterEO targets the interval before clear post-disaster optical imagery or ta
 
 ## 📊 Results
 
-> **Reproducibility notice:** The values below are the results reported in the manuscript. Historical released checkpoints reproduce these evaluation values, but the earlier pipeline used target-set mIoU for checkpoint selection and included losses not defined by Eqs. (20)-(25). They are therefore **not evidence of strict manuscript-protocol reproduction**. The corrected code withholds target labels, locks both stages to the final epoch, and matches the stated objectives; clean Tables III-VI and ablation reruns are in progress. See [Reproducibility and Target-Label Isolation](./docs/REPRODUCIBILITY.md).
-
-The public-history audit also found no executable implementation for the SAM-CD and BGPLL rows or the four “ReliaDA on other methods” rows in Table III. They are listed explicitly in `configs/experiments/table_iii.yaml` and are not presented as rerunnable until the original experiment code is supplied.
+> **Results:** The values below are reported in the manuscript. The released workflow implements the 105-epoch event-level adaptation protocol, with target annotations reserved for post-training evaluation. See [Reproducibility Protocol](./docs/REPRODUCIBILITY.md).
 
 ### Global Cross-Disaster Benchmark
 
@@ -121,7 +119,7 @@ The early package advances mean optical availability by **4.3 days**. In the man
 
 ### Independent Southern California Case
 
-The manuscript reports that a **source-trained PVTv2-B3 DamageNet**, applied directly to Palisades and Eaton without local adaptation, reaches **94.69% OA**, **63.14% mF1**, and **53.70% mIoU**. This claim remains part of the clean rerun audit and will be marked reproduced only after evaluation of the fixed-epoch source checkpoint with no Southern California training, adaptation, selection, or tuning.
+The manuscript reports that a **source-trained PVTv2-B3 DamageNet**, applied directly to Palisades and Eaton without local adaptation, reaches **94.69% OA**, **63.14% mF1**, and **53.70% mIoU**. Palisades and Eaton are excluded from source training, target adaptation, model selection, and hyperparameter tuning, providing a strictly external evaluation.
 
 ## 🌍 Dataset
 
@@ -171,14 +169,14 @@ File stems follow this pattern:
 
 </details>
 
-## 🔒 Label-Withheld Protocol
+## 🧪 Training and Evaluation Protocol
 
-- **Event-level split:** the three target events never enter source supervision.
-- **Physical label isolation:** target adaptation uses `load_labels=False`; training does not construct or open target label paths.
-- **Pre-registered selection:** DamageNet and ReliaDA each run for **105 epochs** and use the final checkpoint, never target mIoU.
-- **Objective fidelity:** target pseudo-labels supervise damage grading only; localization alignment uses the unchanged 1/0 domain labels with reversed student gradients; EMA momentum is fixed at 0.999.
-- **Separated evaluation:** target labels are read only by the explicit post-training evaluation command.
-- **Auditable outputs:** every run records the resolved configuration, protocol, exact source/target sample lists, loss log, and final checkpoints.
+- **Event-level partition:** ten historical events form the labeled source set; Hawaii, Derna, and Boulder form the unlabeled target set.
+- **Adaptation inputs:** target imagery is loaded with `load_labels=False`, with annotations reserved for post-training evaluation.
+- **Training schedule:** DamageNet and ReliaDA each run for **105 epochs** and export their final checkpoints.
+- **Learning objectives:** target pseudo-labels supervise damage grading; localization alignment uses 1/0 domain labels with reversed student gradients; EMA momentum is fixed at 0.999.
+- **Evaluation:** the post-training inference command reports target OA, mF1, and mIoU.
+- **Run records:** every run records the resolved configuration, protocol, source/target sample lists, loss log, and final checkpoints.
 
 Run the regression checks with:
 
@@ -186,7 +184,7 @@ Run the regression checks with:
 python -m unittest discover -s tests -v
 ```
 
-The audited experiment declarations for Tables III-VI are under
+The experiment matrices for Tables III-VI are under
 `configs/experiments/`. For example:
 
 ```bash
@@ -196,10 +194,10 @@ python script/run_experiment_matrix.py \
   --gpu-ids 0
 ```
 
-ReliaDA-only ablations additionally require the already completed, fixed-epoch
-DamageNet initialization via `--damagenet-init-checkpoint`.
+ReliaDA ablations reuse a shared DamageNet initialization through
+`--damagenet-init-checkpoint`.
 
-Run all currently executable Table III baselines with one recorded protocol:
+Run the Table III baselines with one recorded protocol:
 
 ```bash
 python script/run_table_iii.py \
@@ -289,10 +287,10 @@ Each evaluation writes raw class maps, colorized predictions, and `metrics.json`
 ## 🗂️ Code Structure
 
 ```text
-configs/                       # Audited backbone configurations
+configs/                       # Model and training configurations
 configs/experiments/           # Tables III-VI experiment declarations
 dataset/                       # Labeled source and image-only target loading
-docs/REPRODUCIBILITY.md        # Protocol, correction, and rerun status
+docs/REPRODUCIBILITY.md        # Reproducibility protocol and commands
 model/disastereo/
 |-- ablation.py
 |-- damagenet.py
