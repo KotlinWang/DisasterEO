@@ -39,10 +39,13 @@ clf_classes: 4
 tea_eval_size: 640
 stu_eval_size: 1024
 ema_decay: 0.999
+sup_only_epoch: 0
+ema_update_freq: 1
+kd_temperature: 4.0
+kd_alpha: 0.5
+distillation_start_epoch: 5
 gradient_accumulation_steps: 1
 disc_lr_scale: 0.5
-transfer_weight: 1.0
-domain_adversarial_weight: 0.001
 
 # CPG thresholds ordered as background, intact, damaged, destroyed.
 class_thresholds: [0.7, 0.6, 0.6, 0.7]

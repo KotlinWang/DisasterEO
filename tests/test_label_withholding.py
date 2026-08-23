@@ -97,14 +97,8 @@ class LabelWithholdingTests(unittest.TestCase):
         self.assertFalse(protocol["target_labels_used_for_training"])
         self.assertFalse(protocol["target_labels_used_for_model_selection"])
         self.assertEqual(protocol["relia_da_selection"], "final epoch (105)")
-        self.assertEqual(
-            protocol["target_pseudo_label_objective"],
-            "Eq. (20): damage only",
-        )
-        self.assertEqual(
-            protocol["domain_alignment_objective"],
-            "Eq. (25): localization gradient reversal",
-        )
+        self.assertIn("original ReliaDA", protocol["target_pseudo_label_objective"])
+        self.assertIn("original ReliaDA", protocol["domain_alignment_objective"])
 
     def test_modality_interventions_match_the_declared_table_v_inputs(self):
         optical = object()
@@ -137,7 +131,7 @@ class LabelWithholdingTests(unittest.TestCase):
 
 
 class TrainingEntryPointTests(unittest.TestCase):
-    def test_disastereo_training_objectives_match_the_manuscript(self):
+    def test_original_training_objectives_are_preserved(self):
         damagenet_source = (
             REPOSITORY_ROOT / "script/disastereo/train_damagenet.py"
         ).read_text(encoding="utf-8")
@@ -146,19 +140,36 @@ class TrainingEntryPointTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
 
         self.assertIn("final_loss = final_loss + loss_loc", damagenet_source)
-        self.assertNotIn("mse_loss", damagenet_source)
-        self.assertNotIn("CosineAnnealingWarmRestarts", damagenet_source)
+        self.assertIn("labels1 = labels_clf.clone()", damagenet_source)
+        self.assertIn("F.mse_loss", damagenet_source)
+        self.assertIn("CosineAnnealingWarmRestarts", damagenet_source)
 
-        self.assertEqual(reliada_source.count("self._generate_pseudo_labels("), 1)
-        self.assertIn("loss_source = loss_src_clf + loss_src_loc", reliada_source)
-        self.assertIn("loss_pseudo = F.cross_entropy", reliada_source)
-        self.assertIn("source_label = 1.0", reliada_source)
-        self.assertIn("target_label = 0.0", reliada_source)
-        self.assertIn("-self.transfer_weight", reliada_source)
-        self.assertNotIn("hard_targets_loc", reliada_source)
-        self.assertNotIn("loss_tgt_ce_loc", reliada_source)
-        self.assertNotIn("kd_loss", reliada_source)
-        self.assertNotIn("CosineAnnealingWarmRestarts", reliada_source)
+        self.assertEqual(reliada_source.count("self._generate_pseudo_labels("), 2)
+        self.assertIn("hard_targets_loc", reliada_source)
+        self.assertIn("loss_tgt_ce_loc", reliada_source)
+        self.assertIn("loss_src_clf_aux", reliada_source)
+        self.assertIn("loss_tgt_ce_clf_aux", reliada_source)
+        self.assertIn("def kd_loss", reliada_source)
+        self.assertIn("source_label = 0.9", reliada_source)
+        self.assertIn("target_label = 0.1", reliada_source)
+        self.assertIn("adv_target", reliada_source)
+        self.assertIn("CosineAnnealingWarmRestarts", reliada_source)
+
+    def test_original_reliada_hyperparameters_are_preserved(self):
+        import yaml
+
+        for name in (
+            "disastereo_resnet18.yaml",
+            "disastereo_mobilenetv4.yaml",
+            "disastereo_pvtv2_b3.yaml",
+        ):
+            path = REPOSITORY_ROOT / "configs" / name
+            config = yaml.safe_load(path.read_text(encoding="utf-8"))
+            self.assertEqual(config["sup_only_epoch"], 0, path)
+            self.assertEqual(config["ema_update_freq"], 1, path)
+            self.assertEqual(config["kd_temperature"], 4.0, path)
+            self.assertEqual(config["kd_alpha"], 0.5, path)
+            self.assertEqual(config["distillation_start_epoch"], 5, path)
 
     def test_training_functions_do_not_call_post_training_evaluation(self):
         training_files = [

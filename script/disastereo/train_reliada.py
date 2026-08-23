@@ -110,14 +110,16 @@ class ReliaDATrainer:
             else None
         )
 
-        self.lr_scheduler_seg = torch.optim.lr_scheduler.CosineAnnealingLR(
+        self.lr_scheduler_seg = torch.optim.lr_scheduler.CosineAnnealingWarmRestarts(
             self.optim_seg,
-            T_max=self.epochs,
+            T_0=15,
+            T_mult=2,
         )
         self.lr_scheduler_disc = (
-            torch.optim.lr_scheduler.CosineAnnealingLR(
+            torch.optim.lr_scheduler.CosineAnnealingWarmRestarts(
                 self.optim_disc,
-                T_max=self.epochs,
+                T_0=15,
+                T_mult=2,
             )
             if self.optim_disc is not None
             else None
@@ -135,8 +137,11 @@ class ReliaDATrainer:
             torch.nn.BCEWithLogitsLoss() if self.components["dad"] else None
         )
         self.ema_base = cfg["ema_decay"]
-        self.transfer_weight = cfg["transfer_weight"]
-        self.domain_adversarial_weight = cfg["domain_adversarial_weight"]
+        self.sup_only_epoch = cfg["sup_only_epoch"]
+        self.ema_update_freq = cfg["ema_update_freq"]
+        self.kd_temperature = cfg["kd_temperature"]
+        self.kd_alpha = cfg["kd_alpha"]
+        self.distillation_start_epoch = cfg["distillation_start_epoch"]
 
         self.class_thresholds = np.array(cfg["class_thresholds"])
         assert len(self.class_thresholds) == cfg["clf_classes"], (
@@ -166,15 +171,32 @@ class ReliaDATrainer:
         lovasz_loss_clf = L.lovasz_softmax(F.softmax(pred, dim=1), label, ignore=255)
         return ce_loss_clf + 0.75 * lovasz_loss_clf
 
-    def update_ema(self):
-        if not self.components["ema"]:
+    def kd_loss(self, student_logits, teacher_logits, temperature=1.0):
+        teacher_logits_scaled = teacher_logits / temperature
+        student_logits_scaled = student_logits / temperature
+        return F.mse_loss(student_logits_scaled, teacher_logits_scaled)
+
+    def update_ema(self, epoch, step):
+        if (
+            not self.components["ema"]
+            or epoch < self.sup_only_epoch
+            or step % self.ema_update_freq != 0
+        ):
             return
+        progress = (epoch - self.sup_only_epoch) / max(
+            1,
+            self.epochs - self.sup_only_epoch,
+        )
+        ema_decay = min(
+            0.9999,
+            self.ema_base + 0.5 * (1 - np.exp(-5 * progress)),
+        )
         with torch.no_grad():
             for t_param, s_param in zip(
                 self.tea_model.parameters(), self.stu_model.parameters()
             ):
-                t_param.data.mul_(self.ema_base).add_(
-                    s_param.data * (1.0 - self.ema_base)
+                t_param.data.mul_(ema_decay).add_(
+                    s_param.data * (1.0 - ema_decay)
                 )
 
     def _generate_pseudo_labels(self, teacher_logits, temperature=1.0):
@@ -231,8 +253,8 @@ class ReliaDATrainer:
         if self.cfg["train_batch_size"] < 2:
             raise ValueError("ReliaDA requires train_batch_size >= 2.")
 
-        source_label = 1.0
-        target_label = 0.0
+        source_label = 0.9
+        target_label = 0.1
 
         for epoch in range(self.epochs):
             self.stu_model.train()
@@ -253,13 +275,7 @@ class ReliaDATrainer:
                 else range(iters)
             )
 
-            running_losses = {
-                "source": 0.0,
-                "pseudo": 0.0,
-                "adversarial": 0.0,
-                "discriminator": 0.0,
-                "student": 0.0,
-            }
+            running_losses = {"seg": 0.0, "adv": 0.0, "disc": 0.0}
 
             for i in pbar:
                 # fetch batches
@@ -273,6 +289,13 @@ class ReliaDATrainer:
                 pre_s, post_opt_s, post_sar_s, labels_loc_s, labels_clf_s, _ = src
                 pre_t, post_opt_t, post_sar_t, _ = tgt
 
+                labels_clf_s1 = labels_clf_s.clone()
+                labels_clf_s1[labels_clf_s1 != 1] = 0
+                labels_clf_s2 = labels_clf_s.clone()
+                labels_clf_s2[labels_clf_s2 != 2] = 0
+                labels_clf_s3 = labels_clf_s.clone()
+                labels_clf_s3[labels_clf_s3 != 3] = 0
+
                 # move to device
                 pre_s = self.fabric.to_device(pre_s)
                 post_opt_s = self.fabric.to_device(post_opt_s)
@@ -284,6 +307,9 @@ class ReliaDATrainer:
                 )
                 labels_clf_s = self.fabric.to_device(labels_clf_s).long().squeeze(1)
                 labels_loc_s = self.fabric.to_device(labels_loc_s).long().squeeze(1)
+                labels_clf_s1 = self.fabric.to_device(labels_clf_s1).long()
+                labels_clf_s2 = self.fabric.to_device(labels_clf_s2).long()
+                labels_clf_s3 = self.fabric.to_device(labels_clf_s3).long()
 
                 pre_t = self.fabric.to_device(pre_t)
                 post_opt_t = self.fabric.to_device(post_opt_t)
@@ -301,8 +327,15 @@ class ReliaDATrainer:
                 if self.components["cpg"]:
                     with torch.no_grad():
                         inputs_t = torch.cat([pre_t, post_opt_t, post_sar_t], dim=0)
-                        _, t_clf_tgt, *_ = self.tea_model(inputs_t)
+                        (
+                            t_loc_tgt,
+                            t_clf_tgt,
+                            t_clf_1,
+                            t_clf_2,
+                            t_clf_3,
+                        ) = self.tea_model(inputs_t)
                     hard_targets_clf = self._generate_pseudo_labels(t_clf_tgt)
+                    hard_targets_loc = self._generate_pseudo_labels(t_loc_tgt)
 
                 # Combine equal source and target subsets in one student batch.
                 bs = pre_s.size(0)
@@ -313,7 +346,9 @@ class ReliaDATrainer:
                 post_sar_comb = torch.cat([post_sar_s[:half], post_sar_t[:half]], dim=0)
 
                 inputs_comb = torch.cat([pre_comb, post_opt_comb, post_sar_comb], dim=0)
-                s_loc, s_clf, *_ = self.stu_model(inputs_comb)
+                s_loc, s_clf, s_clf_1, s_clf_2, s_clf_3 = self.stu_model(
+                    inputs_comb
+                )
 
                 src_pred_clf = s_clf[:half]
                 src_label_clf = labels_clf_s[:half]
@@ -321,23 +356,94 @@ class ReliaDATrainer:
                 src_pred_loc = s_loc[:half]
                 src_label_loc = labels_loc_s[:half]
                 loss_src_loc = self.seg_loss(src_pred_loc, src_label_loc)
-                loss_source = loss_src_clf + loss_src_loc
 
-                loss_pseudo = loss_source.new_zeros(())
+                loss_src_clf_1 = F.mse_loss(
+                    s_clf_1[:half],
+                    labels_clf_s1[:half].unsqueeze(1).float(),
+                )
+                loss_src_clf_2 = F.mse_loss(
+                    s_clf_2[:half],
+                    labels_clf_s2[:half].unsqueeze(1).float(),
+                )
+                loss_src_clf_3 = F.mse_loss(
+                    s_clf_3[:half],
+                    labels_clf_s3[:half].unsqueeze(1).float(),
+                )
+                loss_src_clf_aux = (
+                    loss_src_clf_1 + loss_src_clf_2 + loss_src_clf_3
+                )
+
+                zero_loss = loss_src_clf.new_zeros(())
+                loss_tgt_ce_clf = zero_loss
+                loss_tgt_ce_loc = zero_loss
+                loss_tgt_ce_clf_aux = zero_loss
                 if self.components["cpg"]:
                     tgt_pred_clf = s_clf[half:]
+                    tgt_pred_loc = s_loc[half:]
                     tgt_hard_clf = self.fabric.to_device(
                         hard_targets_clf[:half]
                     ).long()
+                    tgt_hard_loc = self.fabric.to_device(
+                        hard_targets_loc[:half]
+                    ).long()
                     if (tgt_hard_clf != 255).any():
-                        loss_pseudo = F.cross_entropy(
+                        loss_tgt_ce_clf = self.seg_loss(
                             tgt_pred_clf,
                             tgt_hard_clf,
-                            ignore_index=255,
+                        )
+                    if (tgt_hard_loc != 255).any():
+                        loss_tgt_ce_loc = self.seg_loss(
+                            tgt_pred_loc,
+                            tgt_hard_loc,
+                        )
+                    if epoch >= self.distillation_start_epoch:
+                        loss_tgt_ce_clf_aux = self.kd_alpha * (
+                            self.kd_loss(
+                                s_clf_1[half:],
+                                t_clf_1[:half],
+                                self.kd_temperature,
+                            )
+                            + self.kd_loss(
+                                s_clf_2[half:],
+                                t_clf_2[:half],
+                                self.kd_temperature,
+                            )
+                            + self.kd_loss(
+                                s_clf_3[half:],
+                                t_clf_3[:half],
+                                self.kd_temperature,
+                            )
                         )
 
-                loss_D = loss_source.new_zeros(())
+                loss_seg = (
+                    loss_src_clf
+                    + loss_tgt_ce_clf
+                    + loss_src_loc
+                    + loss_tgt_ce_loc
+                    + 0.5 * loss_src_clf_aux
+                    + 0.75 * loss_tgt_ce_clf_aux
+                )
+
+                loss_adv = zero_loss
                 if self.components["dad"]:
+                    for parameter in self.discriminator.parameters():
+                        parameter.requires_grad = False
+                    adv_out = self.discriminator(F.softmax(s_loc, dim=1))
+                    adv_target = torch.full_like(
+                        adv_out,
+                        fill_value=source_label,
+                    )
+                    loss_adv = 0.001 * self.bce_loss(adv_out, adv_target)
+
+                self.fabric.backward(loss_seg + loss_adv)
+
+                if (i + 1) % self.grad_acc_steps == 0:
+                    self.optim_seg.step()
+
+                loss_D = zero_loss
+                if self.components["dad"]:
+                    for parameter in self.discriminator.parameters():
+                        parameter.requires_grad = True
                     self.optim_disc.zero_grad()
                     discriminator_output = self.discriminator(
                         F.softmax(s_loc.detach(), dim=1)
@@ -350,79 +456,40 @@ class ReliaDATrainer:
                         discriminator_output[half:],
                         fill_value=target_label,
                     )
-                    loss_D = self.bce_loss(
-                        discriminator_output[:half],
-                        discriminator_source,
-                    ) + self.bce_loss(
-                        discriminator_output[half:],
-                        discriminator_target,
+                    discriminator_labels = torch.cat(
+                        [discriminator_source, discriminator_target],
+                        dim=0,
+                    )
+                    loss_D = 0.5 * self.bce_loss(
+                        discriminator_output,
+                        discriminator_labels,
                     )
                     self.fabric.backward(loss_D)
                     self.optim_disc.step()
 
-                    for parameter in self.discriminator.parameters():
-                        parameter.requires_grad = False
-                    adv_out = self.discriminator(F.softmax(s_loc, dim=1))
-                    loss_domain_student = self.bce_loss(
-                        adv_out[:half],
-                        discriminator_source,
-                    ) + self.bce_loss(
-                        adv_out[half:],
-                        discriminator_target,
-                    )
-                    for parameter in self.discriminator.parameters():
-                        parameter.requires_grad = True
-                    loss_adversarial = (
-                        -self.transfer_weight
-                        * self.domain_adversarial_weight
-                        * loss_domain_student
-                    )
-                else:
-                    loss_adversarial = loss_source.new_zeros(())
+                self.update_ema(epoch, i)
 
-                loss_student = (
-                    loss_source
-                    + self.transfer_weight * loss_pseudo
-                    + loss_adversarial
-                )
-                self.fabric.backward(loss_student / self.grad_acc_steps)
-
-                should_step_student = (
-                    (i + 1) % self.grad_acc_steps == 0 or i + 1 == iters
-                )
-                if should_step_student:
-                    self.optim_seg.step()
-                    self.update_ema()
-
-                running_losses["source"] += loss_source.detach().cpu().item()
-                running_losses["pseudo"] += loss_pseudo.detach().cpu().item()
-                running_losses["adversarial"] += (
-                    loss_adversarial.detach().cpu().item()
-                )
-                running_losses["discriminator"] += loss_D.detach().cpu().item()
-                running_losses["student"] += loss_student.detach().cpu().item()
+                running_losses["seg"] += loss_seg.detach().cpu().item()
+                running_losses["adv"] += loss_adv.detach().cpu().item()
+                running_losses["disc"] += loss_D.detach().cpu().item()
 
                 if self.fabric.global_rank == 0:
-                    avg_source = running_losses["source"] / (i + 1)
-                    avg_pseudo = running_losses["pseudo"] / (i + 1)
-                    avg_adversarial = running_losses["adversarial"] / (i + 1)
-                    avg_disc = running_losses["discriminator"] / (i + 1)
-                    avg_student = running_losses["student"] / (i + 1)
+                    avg_seg = running_losses["seg"] / (i + 1)
+                    avg_adv = running_losses["adv"] / (i + 1)
+                    avg_disc = running_losses["disc"] / (i + 1)
                     lr = self.lr_scheduler_seg.get_last_lr()[0]
                     pbar.set_description(f"Epoch [{epoch + 1}/{self.epochs}]")
                     pbar.set_postfix(
-                        source=avg_source,
-                        pseudo=avg_pseudo,
-                        adversarial=avg_adversarial,
-                        discriminator=avg_disc,
-                        total=avg_student,
+                        seg_loss=avg_seg,
+                        adv_loss=avg_adv,
+                        disc_loss=avg_disc,
                         lr=lr,
                     )
 
             # step schedulers
-            self.lr_scheduler_seg.step()
+            self.lr_scheduler_seg.step(epoch)
             if self.lr_scheduler_disc is not None:
-                self.lr_scheduler_disc.step()
+                self.lr_scheduler_disc.step(epoch)
             self.fabric.save(
                 os.path.join(self.model_save_path, "last_disastereo.pth"),
                 self.stu_model.state_dict(),
@@ -431,11 +498,9 @@ class ReliaDATrainer:
             if self.fabric.global_rank == 0:
                 loss_logger = {
                     "ReliaDA/Epoch": epoch + 1,
-                    "ReliaDA/SourceLoss": avg_source,
-                    "ReliaDA/PseudoLabelLoss": avg_pseudo,
-                    "ReliaDA/AdversarialTerm": avg_adversarial,
-                    "ReliaDA/DiscriminatorLoss": avg_disc,
-                    "ReliaDA/StudentLoss": avg_student,
+                    "ReliaDA/SegLoss": avg_seg,
+                    "ReliaDA/AdvLoss": avg_adv,
+                    "ReliaDA/DiscLoss": avg_disc,
                 }
                 self.fabric.log_dict(loss_logger)
             self.fabric.barrier()

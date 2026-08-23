@@ -89,9 +89,11 @@ def write_protocol_record(cfg, config_path, output_dir):
         "source_labels_used_for_training": True,
         "target_labels_used_for_training": False,
         "target_labels_used_for_model_selection": False,
-        "source_training_objective": "Eq. (23): localization + damage",
-        "target_pseudo_label_objective": "Eq. (20): damage only",
-        "domain_alignment_objective": "Eq. (25): localization gradient reversal",
+        "source_training_objective": "original DamageNet multitask objective",
+        "target_pseudo_label_objective": (
+            "original ReliaDA pseudo-label and distillation objective"
+        ),
+        "domain_alignment_objective": "original ReliaDA adversarial objective",
         "damage_net_selection": (
             f"final epoch ({cfg['damagenet_epochs']})"
             if "damagenet" in stages

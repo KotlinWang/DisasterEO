@@ -44,9 +44,10 @@ class DamageNetTrainer:
             lr=cfg["learning_rate"],
             weight_decay=cfg["weight_decay"],
         )
-        self.lr_scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+        self.lr_scheduler = torch.optim.lr_scheduler.CosineAnnealingWarmRestarts(
             self.optim,
-            T_max=self.epochs,
+            T_0=15,
+            T_mult=2,
         )
         self.deep_model = self.fabric.setup_module(self.deep_model)
         self.optim = self.fabric.setup_optimizers(self.optim)
@@ -108,6 +109,13 @@ class DamageNetTrainer:
 
                 self.optim.zero_grad()
 
+                labels1 = labels_clf.clone()
+                labels1[labels1 != 1] = 0
+                labels2 = labels_clf.clone()
+                labels2[labels2 != 2] = 0
+                labels3 = labels_clf.clone()
+                labels3[labels3 != 3] = 0
+
                 pre_change_imgs = self.fabric.to_device(pre_change_imgs)
                 post_opt_change_imgs = self.fabric.to_device(post_opt_change_imgs)
                 post_sar_change_imgs = self.fabric.to_device(post_sar_change_imgs)
@@ -120,6 +128,9 @@ class DamageNetTrainer:
                 )
                 labels_loc = self.fabric.to_device(labels_loc).long()
                 labels_clf = self.fabric.to_device(labels_clf).long()
+                labels1 = self.fabric.to_device(labels1).long()
+                labels2 = self.fabric.to_device(labels2).long()
+                labels3 = self.fabric.to_device(labels3).long()
 
                 valid_labels_clf = (labels_clf != 255).any()
                 if not valid_labels_clf:
@@ -128,13 +139,32 @@ class DamageNetTrainer:
                 inputs = torch.cat(
                     [pre_change_imgs, post_opt_change_imgs, post_sar_change_imgs], dim=0
                 )
-                loc_main, clf_main, *_ = self.deep_model(inputs)
+                loc_main, clf_main, out_1, out_2, out_3 = self.deep_model(inputs)
 
                 loss_clf = self.seg_loss(clf_main, labels_clf)
                 final_loss = loss_clf
                 if loc_main is not None:
                     loss_loc = self.seg_loss(loc_main, labels_loc)
                     final_loss = final_loss + loss_loc
+                if all(output is not None for output in (out_1, out_2, out_3)):
+                    loss_clf_1 = F.mse_loss(
+                        out_1,
+                        labels1.unsqueeze(1).float(),
+                    )
+                    loss_clf_2 = F.mse_loss(
+                        out_2,
+                        labels2.unsqueeze(1).float(),
+                    )
+                    loss_clf_3 = F.mse_loss(
+                        out_3,
+                        labels3.unsqueeze(1).float(),
+                    )
+                    final_loss = (
+                        final_loss
+                        + 0.5 * loss_clf_1
+                        + loss_clf_2
+                        + 0.75 * loss_clf_3
+                    )
 
                 self.fabric.backward(final_loss)
                 self.optim.step()
