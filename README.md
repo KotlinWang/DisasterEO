@@ -23,10 +23,10 @@
 
 <p align="center">
   <a href="https://kotlinwang.github.io/DisasterEO/gyirong-damage-map.html">
-    <img src="./assets/gyirong_damage_assessment_preview.jpg" width="100%" alt="Interactive Gyirong border-corridor building-damage assessment">
+    <img src="./assets/gyirong_damage_assessment_demo.gif" width="1000" alt="Automatically looping Gyirong border-corridor building-damage assessment">
   </a>
   <br>
-  <sub>Click the preview to explore the interactive result.</sub>
+  <sub>The comparison plays automatically. Click it to explore the interactive result.</sub>
 </p>
 
 - **2026-08-22:** Released the fixed-epoch, target-label-withheld workflow aligned with manuscript Eqs. (20)-(25).
