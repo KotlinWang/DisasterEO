@@ -33,16 +33,14 @@
   </a>
   <br>
   <sub><strong>Nepal Debris Avalanche and Flash Flood</strong> | Gyirong-Rasuwa border corridor | August 26, 2026</sub>
-  <br>
-  <sub>The full-range comparison plays automatically. Click to explore the interactive result.</sub>
 </p>
 
 <p align="center">
   <a href="https://github.com/user-attachments/assets/3f40842c-b0d3-4548-a405-930d1b0bf18b">
-    <img src="./assets/disastereo_demo.gif" width="1000" alt="Automatically looping Eaton Fire building-damage assessment results">
+    <img src="./assets/disastereo_demo.gif" width="1000" alt="Automatically looping Eaton Fire and Palisades Fire building-damage assessment results">
   </a>
   <br>
-  <sub><strong>Eaton Fire</strong> | Los Angeles County, California, USA | January 7, 2025</sub>
+  <sub><strong>Eaton Fire and Palisades Fire</strong> | Los Angeles County, California, USA | January 7, 2025</sub>
 </p>
 
 ## 👀 Overview
