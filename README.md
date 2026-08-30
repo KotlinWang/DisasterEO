@@ -19,6 +19,16 @@
 
 ## 🔥 News
 
+- **2026-08-30:** Published an [interactive Gyirong border-corridor building-damage assessment](https://kotlinwang.github.io/DisasterEO/gyirong-damage-map.html) spanning five affected settlements. Drag the divider to compare pre- and post-disaster observations, and adjust the damage-overlay transparency.
+
+<p align="center">
+  <a href="https://kotlinwang.github.io/DisasterEO/gyirong-damage-map.html">
+    <img src="./assets/gyirong_damage_assessment_preview.jpg" width="100%" alt="Interactive Gyirong border-corridor building-damage assessment">
+  </a>
+  <br>
+  <sub>Click the preview to explore the interactive result.</sub>
+</p>
+
 - **2026-08-22:** Released the fixed-epoch, target-label-withheld workflow aligned with manuscript Eqs. (20)-(25).
 - **2026-08-07:** Aligned model, module, configuration, training, and inference names with DisasterEO.
 - **2025-03-09:** Released the initial code, dataset, and model weights.
