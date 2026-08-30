@@ -19,9 +19,7 @@
 
 ## 🔥 News
 
-- **2026-08-30:** Published an [interactive Gyirong border-corridor building-damage assessment](https://kotlinwang.github.io/DisasterEO/gyirong-damage-map.html) spanning five affected settlements. Drag the divider to compare pre- and post-disaster observations, and adjust the damage-overlay transparency.
-
-- **2026-08-22:** Released the fixed-epoch, target-label-withheld workflow aligned with manuscript Eqs. (20)-(25).
+- **2026-08-30:** DisasterEO assessed building damage across five settlements affected by the Nepal debris avalanche and flash flood along the Gyirong-Rasuwa border corridor. [Explore the interactive results](https://kotlinwang.github.io/DisasterEO/gyirong-damage-map.html).
 - **2026-08-07:** Aligned model, module, configuration, training, and inference names with DisasterEO.
 - **2025-03-09:** Released the initial code, dataset, and model weights.
 
