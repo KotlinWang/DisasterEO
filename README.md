@@ -21,14 +21,6 @@
 
 - **2026-08-30:** Published an [interactive Gyirong border-corridor building-damage assessment](https://kotlinwang.github.io/DisasterEO/gyirong-damage-map.html) spanning five affected settlements. Drag the divider to compare pre- and post-disaster observations, and adjust the damage-overlay transparency.
 
-<p align="center">
-  <a href="https://kotlinwang.github.io/DisasterEO/gyirong-damage-map.html">
-    <img src="./assets/gyirong_damage_assessment_demo.gif" width="680" alt="Automatically looping Gyirong border-corridor building-damage assessment">
-  </a>
-  <br>
-  <sub>The full-range comparison plays automatically. Click it to explore the interactive result.</sub>
-</p>
-
 - **2026-08-22:** Released the fixed-epoch, target-label-withheld workflow aligned with manuscript Eqs. (20)-(25).
 - **2026-08-07:** Aligned model, module, configuration, training, and inference names with DisasterEO.
 - **2025-03-09:** Released the initial code, dataset, and model weights.
@@ -36,9 +28,21 @@
 ## 🎬 Qualitative Results
 
 <p align="center">
-  <a href="https://github.com/user-attachments/assets/3f40842c-b0d3-4548-a405-930d1b0bf18b">
-    <img src="./assets/disastereo_demo.gif" width="1000" alt="Automatically looping DisasterEO building damage assessment results">
+  <a href="https://kotlinwang.github.io/DisasterEO/gyirong-damage-map.html">
+    <img src="./assets/gyirong_damage_assessment_demo.gif" width="680" alt="Automatically looping Nepal debris-avalanche and flash-flood damage assessment along the Gyirong-Rasuwa border corridor">
   </a>
+  <br>
+  <sub><strong>Nepal Debris Avalanche and Flash Flood</strong> | Gyirong-Rasuwa border corridor | August 26, 2026</sub>
+  <br>
+  <sub>The full-range comparison plays automatically. Click to explore the interactive result.</sub>
+</p>
+
+<p align="center">
+  <a href="https://github.com/user-attachments/assets/3f40842c-b0d3-4548-a405-930d1b0bf18b">
+    <img src="./assets/disastereo_demo.gif" width="1000" alt="Automatically looping Eaton Fire building-damage assessment results">
+  </a>
+  <br>
+  <sub><strong>Eaton Fire</strong> | Los Angeles County, California, USA | January 7, 2025</sub>
 </p>
 
 ## 👀 Overview
