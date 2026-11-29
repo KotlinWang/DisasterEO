@@ -1,141 +1,114 @@
-<h1 align="center">Before Clear Imagery Arrives: DisasterEO for Cross-Disaster Building Damage Assessment</h1>
+<h1 align="center">🛰️ Before Clear Imagery Arrives: DisasterEO<br>for Cross-Disaster Building Damage Assessment</h1>
 
-<p align="center">Zijie Wang · Wei He · Hongruixuan Chen · Jiepan Li · Liangpei Zhang</p>
+<p align="center">
+  <b>Zijie Wang</b><sup>1</sup>,
+  <b>Wei He</b><sup>1,†</sup>,
+  <b>Hongruixuan Chen</b><sup>2,3</sup>,
+  <b>Jiepan Li</b><sup>1</sup>, and
+  <b>Liangpei Zhang</b><sup>1</sup>
+</p>
 
-<table>
+<p align="center">
+  <b><sup>1</sup> The State Key Laboratory of Information Engineering in Surveying, Mapping and Remote Sensing, Wuhan University</b><br>
+  <b><sup>2</sup> Graduate School of Frontier Sciences, The University of Tokyo</b><br>
+  <b><sup>3</sup> RIKEN Center for Advanced Intelligence Project (AIP), RIKEN</b><br>
+  <sup>†</sup> Corresponding author: Wei He
+</p>
+
+<p align="center">
+  <a href="#project-overview"><img src="https://img.shields.io/badge/Project-Overview-586779" alt="Project: dataset and method overview"></a>
+  <a href="https://zenodo.org/records/18918459"><img src="https://img.shields.io/badge/Dataset-Zenodo-496C83" alt="Dataset: DisasterEO record on Zenodo"></a>
+  <a href="#data-and-weights"><img src="https://img.shields.io/badge/Weights-Link%20pending-487568" alt="Weights: availability and placement; download link pending"></a>
+  <a href="#train-at-the-pinned-revision"><img src="https://img.shields.io/badge/Training-Guide-606B83" alt="Training: setup and launcher at the pinned revision"></a>
+  <a href="#test-on-main"><img src="https://img.shields.io/badge/Testing-Quick%20start-606B83" alt="Testing: go to the quick start"></a>
+  <a href="https://kotlinwang.github.io/DisasterEO/gyirong-damage-map.html"><img src="https://img.shields.io/badge/Results-Interactive%20map-496C83" alt="Results: explore the interactive Gyirong–Rasuwa damage map"></a>
+  <a href="#cite-disastereo"><img src="https://img.shields.io/badge/Citation-BibTeX-586779" alt="Citation: copy the DisasterEO manuscript BibTeX"></a>
+</p>
+
+<table align="center">
   <tr>
-    <td width="50%" valign="top">
-      <strong>Nepal Debris Avalanche and Flash Flood</strong><br>
-      <a href="https://kotlinwang.github.io/DisasterEO/gyirong-damage-map.html">
-        <img src="./assets/gyirong_damage_assessment_demo.gif" width="100%" alt="Animated comparison of imagery and building damage along the Gyirong-Rasuwa border corridor; open the interactive map">
-      </a><br>
-      <sub>Gyirong-Rasuwa border corridor · August 26, 2026. Select the preview to compare pre- and post-flood imagery on the map, or <a href="./assets/gyirong_damage_assessment_demo.gif">open the full-size animation</a>.</sub>
-    </td>
-    <td width="50%" valign="top">
-      <strong>Eaton Fire and Palisades Fire</strong><br>
-      <a href="https://github.com/user-attachments/assets/3f40842c-b0d3-4548-a405-930d1b0bf18b">
-        <img src="./assets/disastereo_demo.gif" width="100%" alt="Open the original video showing building damage from the Eaton and Palisades fires">
-      </a><br>
-      <sub>Los Angeles County, California, USA · January 7, 2025. Select the preview for the original video of the damage assessment.</sub>
-    </td>
+    <td width="50%" align="center"><a href="https://kotlinwang.github.io/DisasterEO/gyirong-damage-map.html"><img src="assets/gyirong_damage_assessment_demo.gif" width="100%" alt="Compare building damage along the Gyirong–Rasuwa border corridor on the interactive map"></a></td>
+    <td width="50%" align="center"><a href="https://github.com/user-attachments/assets/3f40842c-b0d3-4548-a405-930d1b0bf18b"><img src="assets/disastereo_demo.gif" width="100%" alt="Open the original video of building damage from the Eaton and Palisades fires in Los Angeles County"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Nepal Debris Avalanche and Flash Flood</b> · <a href="https://kotlinwang.github.io/DisasterEO/gyirong-damage-map.html">Map</a> / <a href="assets/gyirong_damage_assessment_demo.gif">Full GIF</a></sub></td>
+    <td align="center"><sub><b>Eaton Fire and Palisades Fire</b> · <a href="https://github.com/user-attachments/assets/3f40842c-b0d3-4548-a405-930d1b0bf18b">Original video</a></sub></td>
   </tr>
 </table>
 
+## 🗞️ News
+
+- 🧪 **2026-11-29** — Released [command-line tools](disastereo/__main__.py) for damage prediction and benchmark evaluation.
+- 🗺️ **2026-08-30** — Published an [interactive damage map](https://kotlinwang.github.io/DisasterEO/gyirong-damage-map.html) for five settlements affected by the Nepal debris avalanche and flash flood.
+- 💾 **2026-03-09** — Added the [training scripts](https://github.com/KotlinWang/DisasterEO/tree/4790b8ffa224311ec05ed584de55c736d8322126/script) and linked the [Zenodo dataset record](https://zenodo.org/records/18918459).
+
+<a name="project-overview"></a>
+
+## 🌍 Overview
+
+**Dataset.** The DisasterEO benchmark covers 13 events across seven disaster types. Each tile pairs pre-event optical, early post-event optical, and post-event synthetic aperture radar (SAR) imagery with a pixel mask for background and three building states: intact, damaged, or destroyed.
+
 <p align="center">
-  <a href="https://zenodo.org/records/18918459">Request dataset access (Zenodo)</a> ·
-  <a href="#inference-and-evaluation">Inference and evaluation</a> ·
-  <a href="https://kotlinwang.github.io/DisasterEO/gyirong-damage-map.html">Explore the Gyirong–Rasuwa damage map</a>
+  <a href="assets/area.jpg"><img src="assets/area.jpg" width="650" alt="World map separating source and target disaster sites, with a Southern California inset and optical and SAR views of Eaton and Palisades"></a><br>
+  <sub>The map distinguishes ten source events from three target events. The California fires below are a separate external test.</sub>
 </p>
 
-**DisasterEO** maps building damage before clear post-disaster optical imagery arrives. It pairs pre-event optical imagery with the earliest usable post-event optical observations and synthetic aperture radar (SAR) imagery from the response period.
+**Method.** **DisasterEO** maps damage before clear post-event optical imagery arrives: pre-event optical imagery shows where buildings stood, while early post-event optical and SAR observations reveal changes. **DamageNet** locates buildings in the pre-event image and grades their damage using all three inputs. **ReliaDA** adapts DamageNet across events by aligning building-location predictions and filtering its teacher’s damage predictions with class-specific confidence thresholds.
 
-**Release scope.** This repository runs and evaluates three adapted **DamageNet student** checkpoints. Training either stage, source-only checkpoints, and separate per-event adapted checkpoints are outside this release. The two demonstrations show research examples.
+<p align="center">
+  <a href="assets/disastereo_framework.png"><img src="assets/disastereo_framework.png" width="820" alt="Two-stage framework: DamageNet learns from historical events above; ReliaDA adds unlabeled target imagery below"></a><br>
+  <sub>Stage I uses labeled source events. Stage II uses target imagery for pseudo-labeling and alignment.</sub>
+</p>
 
-## Overview
+## 🧪 Training & Testing
 
-**DamageNet** locates buildings from the pre-event optical image. A separate decoder uses all three inputs to distinguish intact, damaged, and destroyed buildings. **ReliaDA** adapts the model to new events without target labels: it filters a moving-average teacher's damage predictions using a confidence threshold for each class and aligns building-localization predictions across events.
+### Data and weights
 
-![DisasterEO framework showing event imagery at left, DamageNet training above ReliaDA adaptation in the center, and example damage maps at right.](assets/disastereo_framework.png)
+- **Dataset:** See the [DisasterEO dataset record on Zenodo](https://zenodo.org/records/18918459) for file access. Use the imagery, masks, and matching `train.txt` and `val.txt` files.
+- **Weights:** Google Drive (link coming soon). Extract `DisasterEO-weights.zip` at the repository root to place the MobileNetV4, ResNet-18, and PVTv2-B3 checkpoints in `weights/`. [Checkpoint protocol and provenance](https://github.com/KotlinWang/DisasterEO/blob/4cf43ee05236992ea081124871f95cfff8720631/README.md?plain=1#L126-L154)
 
-*Read the center panels from top to bottom: Stage I uses labeled historical events; Stage II adds imagery, not labels, from the target events. The maps at right show a separate test on the Palisades and Eaton fires, using the source-trained model without local adaptation.*
+### Train at the pinned revision
 
-## Get the data
-
-Each DisasterEO sample includes three co-registered images (pre-event optical, early post-event optical, and post-event SAR) and a pixel-level building-damage mask. The sites span natural and human-caused disasters, including earthquakes, wildfires, explosions, and armed conflict. The benchmark tests whether a model trained on labeled historical events can map damage in a new event from early imagery, without using that event’s labels during adaptation.
-
-![World map of disaster sites above a Los Angeles area map and paired optical and SAR images of the Eaton and Palisades fires.](assets/area.jpg)
-
-*The world-map legend separates source and target events and identifies each disaster type. The lower panels zoom in on the Eaton and Palisades fires, a Southern California test case evaluated separately from the global benchmark.*
-
-The benchmark extends BRIGHT with early post-disaster optical imagery and covers 282,574 buildings across 13 events, seven disaster categories, and four continents. Obtain an authorized copy with matching split files and imagery through the authors. File access is restricted. The source archive contains code and illustration media. Google Earth imagery remains subject to the provider's terms. [Zenodo record](https://zenodo.org/records/18918459) · [BRIGHT](https://essd.copernicus.org/articles/17/6217/2025/essd-17-6217-2025.html) · [Google Earth Additional Terms](https://www.google.com/help/terms_maps-earth/) · [Google Geo Guidelines](https://about.google/brand-resource-center/products-and-services/geo-guidelines/)
-
-Pass `--dataset-root` the `DisasterSet/` directory or its parent. The two UTF-8 split files list one sample stem per line. This is the layout for a stem called `sample`. [Data loader](disastereo/data.py)
-
-```text
-DisasterSet/
-  train.txt
-  val.txt
-  pre-event/sample_pre_disaster.tif
-  post-event-opt/sample_post_disaster_opt.tif
-  post-event-sar/sample_post_disaster_sar.tif
-  target/sample_building_damage.tif
-```
-
-Use a single-band mask of integer IDs: Background (0), Intact (1), Damaged (2), and Destroyed (3). Integer IDs outside 0–3 are ignored and counted separately. Full evaluation selects 250 tiles from both split files by event prefix: Hawaii wildfire (`hawaii`, 65), Derna flood (`libya`, 111), and Boulder wildfire (`marshall`, 74).
-
-## Inference and evaluation
-
-### Install
-
-Run from the repository root. The CPU commands were checked on Apple silicon with Python 3.13. On Linux, select a CPU or CUDA wheel for the PyTorch/torchvision pair specified in the requirements before installing the remaining packages. [Requirements](requirements.txt) · [PyTorch wheel selector](https://pytorch.org/get-started/previous-versions/)
+From the root of a full clone, create a separate training checkout:
 
 ```bash
-python3.13 -m venv .venv
-source .venv/bin/activate
+git worktree add --detach ../DisasterEO-train fa0a890eea075d59f5e0fca502bfe40a099e9c34
+cd ../DisasterEO-train
+```
+
+In this directory, follow the [Python 3.12 / PyTorch 2.8 setup](https://github.com/KotlinWang/DisasterEO/blob/fa0a890eea075d59f5e0fca502bfe40a099e9c34/README.md?plain=1#L225-L233) using the [training requirements](https://github.com/KotlinWang/DisasterEO/blob/fa0a890eea075d59f5e0fca502bfe40a099e9c34/requirements.txt). Set `root_dir` to the parent of `DisasterSet/` and `gpu_ids` to your GPU ID in the [ResNet-18 config](https://github.com/KotlinWang/DisasterEO/blob/fa0a890eea075d59f5e0fca502bfe40a099e9c34/configs/disastereo_resnet18.yaml), then run:
+
+```bash
+bash train_disastereo.sh configs/disastereo_resnet18.yaml
+```
+
+### Test on main
+
+To evaluate the released checkpoints, run these commands from the root of the `main` checkout.
+
+```bash
+python3.13 -m venv .venv && . .venv/bin/activate
 python -m pip install -r requirements.txt
+python -m disastereo evaluate --backbone MobileNetV4 \
+  --dataset-root /path/to/DisasterSet --output results/MobileNetV4.json
 ```
 
-### Checkpoints
+## 📜 Acknowledgements
 
-The weights are provided separately as `DisasterEO-weights.zip`. Unzip it into the repository root to create the following three files. Alternatively, point `--weights-dir` at the directory containing the extracted `.pth` files. Obtain the archive from the authors. [Expected SHA-256 hashes](weights/SHA256SUMS)
+We thank the following data providers for making this benchmark and its validation possible:
 
-| `--backbone` | Path relative to the repository root | Bytes |
-| :--- | :--- | ---: |
-| `MobileNetV4` | `weights/DisasterEO-MobileNetV4.pth` | 156,054,507 |
-| `ResNet-18` | `weights/DisasterEO-ResNet-18.pth` | 235,004,682 |
-| `PVTv2-B3` | `weights/DisasterEO-PVTv2-B3.pth` | 486,959,603 |
+- **[BRIGHT](https://github.com/ChenHongruixuan/BRIGHT)**, the benchmark we extend with early post-disaster optical imagery.
+- **Capella Space Open Data**, **Umbra Open Data**, and the **Vantor Open Data Program**.
+- **Google Earth:** We thank Google and the imagery providers credited in Google Earth for the high-resolution imagery we used to interpret building damage.
+- **Los Angeles County** for reference data used in the Southern California wildfire case study.
 
-```bash
-python -m disastereo verify
-python -m disastereo smoke --device cpu
-```
+> When using Google Earth imagery, keep the on-image attribution to Google and the imagery providers listed for that view. See the [Google Maps/Earth Additional Terms](https://www.google.com/help/terms_maps-earth/) and [Google Geo Guidelines: required attribution](https://about.google/brand-resource-center/products-and-services/geo-guidelines/#required-attribution).
 
-`verify` checks the size and SHA-256 of each weight file using only Python's standard library. `smoke` checks both heads on synthetic 64×64 inputs after matching all checkpoint keys, shapes, and dtypes and loading with `weights_only=True` and `strict=True`. Both commands accept `--backbone` to check one model. The architecture is built with `pretrained=False` and uses only the supplied weights. [Checkpoint loader](disastereo/checkpoints.py)
+<a name="cite-disastereo"></a>
 
-### Predict one tile
+## 📌 Citation
 
-```bash
-python -m disastereo predict --backbone MobileNetV4 --device cpu \
-  --pre-optical pre_disaster.tif \
-  --post-optical post_disaster_opt.tif \
-  --post-sar post_disaster_sar.tif \
-  --output results/damage.png
-```
-
-Provide registered pre-event and post-event 8-bit RGB imagery and single-band post-event SAR on the 0–255 scale. Use matching square tiles with side length divisible by 32. Preprocessing uses the first three optical bands, repeats the SAR band, and applies ImageNet normalization at native size. The output PNG contains raw class IDs without a color map or geospatial metadata.
-
-### Evaluate a checkpoint
-
-With the authorized benchmark data, the following CUDA commands select the recorded precision for each backbone. `--device cpu --precision fp32` runs on CPU. The BF16 result requires a compatible CUDA GPU.
-
-```bash
-python -m disastereo evaluate --backbone MobileNetV4 --device cuda --precision fp32 \
-  --seed 0 --dataset-root /path/to/dataset --output results/MobileNetV4.json
-python -m disastereo evaluate --backbone ResNet-18 --device cuda --precision bf16 \
-  --seed 0 --dataset-root /path/to/dataset --output results/ResNet-18.json
-python -m disastereo evaluate --backbone PVTv2-B3 --device cuda --precision fp32 \
-  --seed 0 --dataset-root /path/to/dataset --output results/PVTv2-B3.json
-```
-
-The default evaluation runs native 1024×1024 tiles with batch size 1 and no test-time augmentation. ResNet-18 follows `train.txt` then `val.txt` with case-sensitive prefix selection. The other two checkpoints group tiles in Hawaii, Libya, and Marshall order, keeping split-file order within each group. MobileNetV4 and PVTv2-B3 use routing noise at inference. Seed, sample order, precision, and hardware can affect the outputs.
-
-For diagnostics, add `--subset-list subset.txt` to an `evaluate` command. List the target tile stems in the desired order using the same layer layout and matching tile sizes. The output records the actual tile size and counts and labels the run `diagnostic_subset`.
-
-The evaluator writes one JSON result with per-event confusion matrices and pooled metrics derived from their sum. Four-class OA, mF1, and mIoU include Background. Foreground mF1 and mIoU average the three damage classes, with false positives on Background included. Foreground OA uses ground-truth building pixels as its denominator. Building IoU compares building versus background after merging the three damage IDs. [Metric implementation](disastereo/metrics.py)
-
-## Benchmark results
-
-An earlier evaluation of these checkpoint files used all 250 tiles on an RTX 3090 with PyTorch 2.5.1+cu121 and torchvision 0.20.1+cu121. The current installation was checked locally with CPU inference and diagnostic evaluation. The reference and current runtimes can differ in their predictions.
-
-| Backbone | Reference precision | Reference four-class mIoU (%) | Reference foreground mIoU (%) | Manuscript Table III foreground mIoU (%) |
-| :--- | :--- | ---: | ---: | ---: |
-| MobileNetV4 | FP32 | 56.7231 | 44.2597 | 44.25 |
-| ResNet-18 | BF16 | 61.0202 | 49.6661 | 49.67 |
-| PVTv2-B3 | FP32 | 67.1694 | 57.5278 | 57.54 |
-
-The manuscript describes independent adaptation for each target event with target labels reserved for evaluation. These three supplied checkpoints each use one set of weights across all target events. The ResNet-18 checkpoint was selected at epoch 23 using labels from the pooled target samples, which overlap the evaluation set. Its seven Table III quality metrics match at the reported precision, and its parameter count is 58.55M versus 57.36M in the manuscript. MobileNetV4 and PVTv2-B3 are legacy adapted students with results close to the corresponding Table III rows. The archived legacy training code also uses target labels for checkpoint selection. The exact training versions for those two checkpoints are unverified.
-
-## Citation
+If you use DisasterEO or its benchmark, please cite the manuscript:
 
 ```bibtex
 @misc{wang2026disastereo,
@@ -147,8 +120,6 @@ The manuscript describes independent adaptation for each target event with targe
 }
 ```
 
-## Acknowledgements
+## 🏛️ License
 
-We thank [BRIGHT](https://github.com/ChenHongruixuan/BRIGHT), Capella Space Open Data, Umbra Open Data, the Vantor Open Data Program, Google Earth, and Los Angeles County for the data resources used to construct and validate the benchmark.
-
-The archived ResNet-18 training configuration specifies Facebook Research's SWSL initialization. The upstream pretrained weights are licensed under CC BY-NC 4.0. [Upstream model and license](https://github.com/facebookresearch/semi-supervised-ImageNet1K-models#license)
+Zenodo lists the [DisasterEO benchmark dataset](https://zenodo.org/records/18918459) under the Creative Commons Attribution 4.0 International (CC BY 4.0) license.
