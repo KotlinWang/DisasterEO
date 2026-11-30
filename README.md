@@ -16,13 +16,21 @@
 </p>
 
 <p align="center">
-  <a href="#project-overview"><img src="https://img.shields.io/badge/Project-Overview-586779" alt="Project: dataset and method overview"></a>
-  <a href="https://zenodo.org/records/18918459"><img src="https://img.shields.io/badge/Dataset-Zenodo-496C83" alt="Dataset: DisasterEO record on Zenodo"></a>
-  <a href="#data-and-weights"><img src="https://img.shields.io/badge/Weights-Link%20pending-487568" alt="Weights: availability and placement; download link pending"></a>
-  <a href="#train-at-the-pinned-revision"><img src="https://img.shields.io/badge/Training-Guide-606B83" alt="Training: setup and launcher at the pinned revision"></a>
-  <a href="#test-on-main"><img src="https://img.shields.io/badge/Testing-Quick%20start-606B83" alt="Testing: go to the quick start"></a>
-  <a href="https://kotlinwang.github.io/DisasterEO/gyirong-damage-map.html"><img src="https://img.shields.io/badge/Results-Interactive%20map-496C83" alt="Results: explore the interactive Gyirong–Rasuwa damage map"></a>
-  <a href="#cite-disastereo"><img src="https://img.shields.io/badge/Citation-BibTeX-586779" alt="Citation: copy the DisasterEO manuscript BibTeX"></a>
+  <strong>
+    <a href="https://zenodo.org/records/18918459">Zenodo Dataset</a> ·
+    <a href="https://kotlinwang.github.io/DisasterEO/gyirong-damage-map.html">Gyirong–Rasuwa Map</a> ·
+    <a href="https://github.com/user-attachments/assets/3f40842c-b0d3-4548-a405-930d1b0bf18b">LA&nbsp;Wildfire&nbsp;Video</a> ·
+    <a href="#cite-disastereo">BibTeX</a>
+  </strong><br>
+  <a href="#train-at-the-pinned-revision">Train at <code>fa0a890</code></a> ·
+  <a href="#test-on-main">Test on <code>main</code></a> ·
+  <a href="#data-and-weights">Model&nbsp;checkpoints&nbsp;(link&nbsp;pending)</a>
+</p>
+
+<p align="center">
+  <code>13 events · 7 disaster types</code> ·
+  <code>Optical&nbsp;+&nbsp;SAR</code> ·
+  <a href="#project-overview"><code>DamageNet&nbsp;+&nbsp;ReliaDA</code></a>
 </p>
 
 <table align="center">
