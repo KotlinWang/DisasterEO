@@ -63,7 +63,7 @@
 ### Data and weights
 
 - **Dataset:** See the [DisasterEO dataset record on Zenodo](https://zenodo.org/records/18918459) for file access. Use the imagery, masks, and matching `train.txt` and `val.txt` files.
-- **Weights:** Google Drive (link coming soon). Extract `DisasterEO-weights.zip` at the repository root to place the MobileNetV4, ResNet-18, and PVTv2-B3 checkpoints in `weights/`. [Checkpoint protocol and provenance](https://github.com/KotlinWang/DisasterEO/blob/4cf43ee05236992ea081124871f95cfff8720631/README.md?plain=1#L126-L154)
+- **Weights:** Choose the checkpoint for your backbone: [ResNet-18](https://drive.google.com/file/d/1_zq5aq4I1gXPyoCJ2Sgzl7oWChCj0nHQ/view?usp=drive_link), [PVTv2-B3](https://drive.google.com/file/d/14AK0jmqklRk9HC0CRvnGu_VyDuESWBu3/view?usp=drive_link), or [MobileNetV4](https://drive.google.com/file/d/1sPydBuUx6wLTkCO-N0llKF-cvXbytidE/view?usp=drive_link). Save the `.pth` file in `weights/` at the repository root without renaming it. [Checkpoint protocol and provenance](https://github.com/KotlinWang/DisasterEO/blob/4cf43ee05236992ea081124871f95cfff8720631/README.md?plain=1#L126-L154)
 
 ### Train at the pinned revision
 
