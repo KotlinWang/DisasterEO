@@ -16,21 +16,11 @@
 </p>
 
 <p align="center">
-  <strong>
-    <a href="https://zenodo.org/records/18918459">Zenodo Dataset</a> ·
-    <a href="https://kotlinwang.github.io/DisasterEO/gyirong-damage-map.html">Gyirong–Rasuwa Map</a> ·
-    <a href="https://github.com/user-attachments/assets/3f40842c-b0d3-4548-a405-930d1b0bf18b">LA&nbsp;Wildfire&nbsp;Video</a> ·
-    <a href="#cite-disastereo">BibTeX</a>
-  </strong><br>
-  <a href="#train-at-the-pinned-revision">Train at <code>fa0a890</code></a> ·
-  <a href="#test-on-main">Test on <code>main</code></a> ·
-  <a href="#data-and-weights">Model&nbsp;checkpoints&nbsp;(link&nbsp;pending)</a>
-</p>
-
-<p align="center">
-  <code>13 events · 7 disaster types</code> ·
-  <code>Optical&nbsp;+&nbsp;SAR</code> ·
-  <a href="#project-overview"><code>DamageNet&nbsp;+&nbsp;ReliaDA</code></a>
+  <a href="#test-on-main"><img src="https://img.shields.io/badge/Python-3.13-3776AB?style=flat&amp;logo=python&amp;logoColor=white" alt="Python 3.13"></a>
+  <a href="requirements.txt"><img src="https://img.shields.io/badge/PyTorch-2.13.0-EE4C2C?style=flat&amp;logo=pytorch&amp;logoColor=white" alt="PyTorch 2.13.0"></a>
+  <a href="https://github.com/KotlinWang/DisasterEO/blob/7271ea492307716ab56fd5d67176b8b66b14e96a/disastereo/__main__.py#L37-L48"><img src="https://img.shields.io/badge/CUDA-optional-76B900?style=flat&amp;logo=nvidia&amp;logoColor=white" alt="CUDA optional"></a>
+  <a href="#project-overview"><img src="https://img.shields.io/badge/Benchmark-13%20events-2563EB?style=flat" alt="Benchmark 13 events"></a>
+  <a href="https://zenodo.org/records/18918459"><img src="https://img.shields.io/badge/Dataset-Zenodo-B31B1B?style=flat&amp;logo=zenodo&amp;logoColor=white" alt="Dataset Zenodo"></a>
 </p>
 
 <table align="center">
