@@ -20,7 +20,7 @@
   <a href="requirements.txt"><img src="https://img.shields.io/badge/PyTorch-2.13.0-EE4C2C?style=flat&amp;logo=pytorch&amp;logoColor=white" alt="PyTorch 2.13.0"></a>
   <a href="https://github.com/KotlinWang/DisasterEO/blob/7271ea492307716ab56fd5d67176b8b66b14e96a/disastereo/__main__.py#L37-L48"><img src="https://img.shields.io/badge/CUDA-optional-76B900?style=flat&amp;logo=nvidia&amp;logoColor=white" alt="CUDA optional"></a>
   <a href="#project-overview"><img src="https://img.shields.io/badge/Benchmark-13%20events-2563EB?style=flat" alt="Benchmark 13 events"></a>
-  <a href="https://zenodo.org/records/18918459"><img src="https://img.shields.io/badge/Dataset-Zenodo-B31B1B?style=flat&amp;logo=zenodo&amp;logoColor=white" alt="Dataset Zenodo"></a>
+  <a href="https://huggingface.co/datasets/KotlinW/DisasterEO"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Datasets-Hugging%20Face-FFD21E?style=flat" alt="Dataset Hugging Face"></a>
 </p>
 
 <table align="center">
@@ -38,7 +38,7 @@
 
 - 🧪 **2026-11-29** — Released [command-line tools](disastereo/__main__.py) for damage prediction and benchmark evaluation.
 - 🗺️ **2026-08-30** — Published an [interactive damage map](https://kotlinwang.github.io/DisasterEO/gyirong-damage-map.html) for five settlements affected by the Nepal debris avalanche and flash flood.
-- 💾 **2026-03-09** — Added the [training scripts](https://github.com/KotlinWang/DisasterEO/tree/4790b8ffa224311ec05ed584de55c736d8322126/script) and linked the [Zenodo dataset record](https://zenodo.org/records/18918459).
+- 💾 **2026-03-09** — Added the [training scripts](https://github.com/KotlinWang/DisasterEO/tree/4790b8ffa224311ec05ed584de55c736d8322126/script) and released the [DisasterEO dataset](https://huggingface.co/datasets/KotlinW/DisasterEO).
 
 <a name="project-overview"></a>
 
@@ -62,7 +62,7 @@
 
 ### Data and weights
 
-- **Dataset:** See the [DisasterEO dataset record on Zenodo](https://zenodo.org/records/18918459) for file access. Use the imagery, masks, and matching `train.txt` and `val.txt` files.
+- **Dataset:** Download the [DisasterEO dataset from Hugging Face](https://huggingface.co/datasets/KotlinW/DisasterEO). It contains pre-event optical, post-event optical, and post-event SAR imagery, masks, and matching `train.txt` and `val.txt` files.
 - **Weights:** Choose the checkpoint for your backbone: [ResNet-18](https://drive.google.com/file/d/1_zq5aq4I1gXPyoCJ2Sgzl7oWChCj0nHQ/view?usp=drive_link), [PVTv2-B3](https://drive.google.com/file/d/14AK0jmqklRk9HC0CRvnGu_VyDuESWBu3/view?usp=drive_link), or [MobileNetV4](https://drive.google.com/file/d/1sPydBuUx6wLTkCO-N0llKF-cvXbytidE/view?usp=drive_link). Save the `.pth` file in `weights/` at the repository root without renaming it.
 
 ### Train at the pinned revision
@@ -120,4 +120,4 @@ If you use DisasterEO or its benchmark, please cite the manuscript:
 
 ## 🏛️ License
 
-Zenodo lists the [DisasterEO benchmark dataset](https://zenodo.org/records/18918459) under the Creative Commons Attribution 4.0 International (CC BY 4.0) license.
+The [DisasterEO benchmark dataset](https://huggingface.co/datasets/KotlinW/DisasterEO) is released under the Creative Commons Attribution 4.0 International (CC BY 4.0) license.
