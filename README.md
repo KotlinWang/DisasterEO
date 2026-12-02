@@ -3,15 +3,14 @@
 <p align="center">
   <b>Zijie Wang</b><sup>1</sup>,
   <b>Wei He</b><sup>1,†</sup>,
-  <b>Hongruixuan Chen</b><sup>2,3</sup>,
+  <b>Hongruixuan Chen</b><sup>2</sup>,
   <b>Jiepan Li</b><sup>1</sup>, and
   <b>Liangpei Zhang</b><sup>1</sup>
 </p>
 
 <p align="center">
   <b><sup>1</sup> The State Key Laboratory of Information Engineering in Surveying, Mapping and Remote Sensing, Wuhan University</b><br>
-  <b><sup>2</sup> Graduate School of Frontier Sciences, The University of Tokyo</b><br>
-  <b><sup>3</sup> RIKEN Center for Advanced Intelligence Project (AIP), RIKEN</b><br>
+  <b><sup>2</sup> Graduate School of Frontier Sciences, The University of Tokyo, Kashiwa, 277-8561, Chiba, Japan</b><br>
   <sup>†</sup> Corresponding author: Wei He
 </p>
 
