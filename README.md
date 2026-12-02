@@ -10,7 +10,7 @@
 
 <p align="center">
   <b><sup>1</sup> The State Key Laboratory of Information Engineering in Surveying, Mapping and Remote Sensing, Wuhan University</b><br>
-  <b><sup>2</sup> Graduate School of Frontier Sciences, The University of Tokyo</b><br>
+  <b><sup>2</sup> Graduate School of Frontier Sciences, The University of Tokyo, Chiba, Japan</b><br>
   <sup>†</sup> Corresponding author: Wei He
 </p>
 
