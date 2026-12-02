@@ -25,7 +25,7 @@
 <table align="center">
   <tr>
     <td width="50%" align="center"><a href="https://kotlinwang.github.io/DisasterEO/gyirong-damage-map.html"><img src="assets/gyirong_damage_assessment_demo.gif" width="100%" alt="Compare building damage along the Gyirong–Rasuwa border corridor on the interactive map"></a></td>
-    <td width="50%" align="center"><a href="https://github.com/user-attachments/assets/3f40842c-b0d3-4548-a405-930d1b0bf18b"><img src="assets/disastereo_demo.gif" width="100%" alt="Open the original video of building damage from the Eaton and Palisades fires in Los Angeles County"></a></td>
+    <td width="50%" align="center"><a href="assets/disastereo_demo.gif"><img src="assets/disastereo_demo.gif" width="100%" alt="Damage assessment wipe over post-fire imagery from the Eaton and Palisades fires in Los Angeles County"></a></td>
   </tr>
   <tr>
     <td align="center"><sub><b>Nepal Debris Avalanche and Flash Flood</b> · <a href="https://kotlinwang.github.io/DisasterEO/gyirong-damage-map.html">Map</a> / <a href="assets/gyirong_damage_assessment_demo.gif">Full GIF</a></sub></td>
